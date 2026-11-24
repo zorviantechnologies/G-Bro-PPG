@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GBro Class</title>
+<meta name="theme-color" content="#0f1216">
+<style>
+  :root { --bg:#0f1216; --panel:#171b21; --panel2:#1f252d; --line:#262c35; --text:#e8ecf1; --muted:#8a94a3;
+          --accent:#3ddc97; --ink:#062016; --warn:#ffb547; --err:#ff5d5d; --a:#2060ff; --b:#ffb000; --c:#b040ff; }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+          --bg:#f4f6f8; --panel:#fff; --panel2:#eef1f5; --line:#dde2e8; --text:#121820; --muted:#5d6877; --accent:#0f9d63; --ink:#fff; --warn:#b26a00; --err:#d32f2f; } }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; }
+  body { background:var(--bg); color:var(--text); font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Tamil",sans-serif; padding-bottom:40px; }
+  .wrap { max-width:720px; margin:0 auto; padding:0 16px; }
+  header { position:sticky; top:0; z-index:5; background:color-mix(in srgb,var(--bg) 92%,transparent); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  .top { display:flex; align-items:center; gap:10px; padding:10px 0 4px; }
+  .top h1 { font-size:18px; margin:0; } .top .grow { flex:1; } a.back { color:var(--muted); text-decoration:none; font-size:24px; }
+  .sub { color:var(--muted); font-size:12px; }
+  .tabs { display:flex; gap:6px; overflow-x:auto; padding:6px 0 10px; scrollbar-width:none; } .tabs::-webkit-scrollbar { display:none; }
+  .tabs button { flex:none; min-height:36px; padding:6px 13px; border-radius:999px; font-size:14px; }
+  .tabs button.on { background:var(--accent); color:var(--ink); border-color:var(--accent); font-weight:650; }
+  .page { display:none; } .page.on { display:block; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; margin:12px 0; }
+  .card h2 { font-size:12px; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); margin:0 0 10px; display:flex; gap:8px; align-items:center; }
+  .card h2 .grow { flex:1; }
+  button { font:inherit; color:var(--text); background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:9px 12px; min-height:42px; cursor:pointer; touch-action:manipulation; }
+  button:active { transform:scale(.97); } button.pri { background:var(--accent); color:var(--ink); border-color:var(--accent); font-weight:650; }
+  button.danger { color:var(--err); } button.small { min-height:34px; padding:5px 10px; font-size:13px; } button:disabled { opacity:.45; }
+  input, select, textarea { font:inherit; color:var(--text); background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:9px 11px; width:100%; min-width:0; }
+  textarea { min-height:70px; resize:vertical; }
+  .row { display:flex; gap:8px; align-items:center; } .grid { display:grid; gap:8px; grid-template-columns:repeat(3,1fr); } .g2 { grid-template-columns:1fr 1fr; }
+  .note { color:var(--muted); font-size:13px; margin:6px 0 0; } .empty { color:var(--muted); text-align:center; padding:18px 0; }
+  .big { font-size:30px; font-weight:750; line-height:1.15; }
+  .board { display:grid; grid-template-columns:1fr auto; gap:6px 10px; align-items:center; padding:10px 0; border-top:1px solid var(--line); }
+  .board:first-child { border-top:0; }
+  .board b { font-weight:650; } .board .meta { color:var(--muted); font-size:12px; }
+  .bar { height:8px; background:var(--panel2); border-radius:4px; overflow:hidden; grid-column:1 / -1; }
+  .bar i { display:block; height:100%; background:linear-gradient(90deg,#3050ff,#ffd040); border-radius:4px; transition:width .4s; }
+  .letter { display:inline-grid; place-items:center; width:26px; height:26px; border-radius:7px; color:#fff; font-weight:750; font-size:14px; }
+  .lA { background:var(--a); } .lB { background:var(--b); color:#201400; } .lC { background:var(--c); }
+  .opt { display:grid; grid-template-columns:30px 1fr 40px; gap:8px; align-items:center; margin-top:8px; }
+  .opt input[type=radio] { width:22px; height:22px; accent-color:var(--accent); }
+  .q { padding:9px 0; border-top:1px solid var(--line); display:flex; gap:8px; align-items:flex-start; }
+  .q:first-child { border-top:0; } .q .t { flex:1; } .q.cur { background:color-mix(in srgb,var(--accent) 10%,transparent); border-radius:8px; padding-left:6px; }
+  .ans { display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-top:1px solid var(--line); font-variant-numeric:tabular-nums; }
+  .ans:first-child { border-top:0; } .ok { color:var(--accent); font-weight:650; } .bad { color:var(--err); font-weight:650; }
+  .votes { display:grid; gap:10px; margin-top:10px; }
+  .vote { display:grid; grid-template-columns:30px 1fr 60px; gap:10px; align-items:center; }
+  .vote .bar2 { height:26px; background:var(--panel2); border-radius:7px; overflow:hidden; } .vote .bar2 i { display:block; height:100%; border-radius:7px; transition:width .3s; }
+  .rank { display:grid; grid-template-columns:34px 1fr auto; gap:8px; align-items:center; padding:8px 0; border-top:1px solid var(--line); font-variant-numeric:tabular-nums; }
+  .rank:first-child { border-top:0; } .rank .n { font-weight:750; color:var(--muted); } .rank:nth-child(1) .n { color:#ffc400; }
+  .feed { font-size:13px; color:var(--muted); max-height:180px; overflow:auto; }
+  .feed div { padding:3px 0; border-top:1px solid var(--line); } .feed div:first-child { border-top:0; }
+  canvas { width:100%; height:200px; background:var(--panel2); border-radius:10px; display:block; }
+  .legend { display:flex; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--muted); margin-top:6px; } .legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; }
+  .toast { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:var(--text); color:var(--bg); padding:9px 14px; border-radius:10px; font-size:14px; opacity:0; transition:.2s; pointer-events:none; z-index:9; max-width:90vw; text-align:center; }
+  .toast.show { opacity:1; }
+</style>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+
+
+<style>
+  .nav-home-btn { display:inline-flex; align-items:center; gap:6px; background:var(--panel2, #1e2531); color:var(--text, #eef2f8); border:1px solid var(--line, #2a3240); border-radius:10px; padding:6px 12px; font-size:13px; font-weight:600; text-decoration:none; margin-right:8px; }
+  .nav-home-btn:hover { color:var(--accent, #ffb020); border-color:var(--accent, #ffb020); }
+</style>
+
+</head>
+<body>
+<header><a href="/" class="nav-home-btn" title="Back to G-Bro PPG Dashboard">‹ 🌟 G-Bro</a><div class="wrap">
+  <div class="top"><a class="back" href="/app" aria-label="Back">‹</a><div class="grow"><h1>Class</h1><div class="sub" id="sub">looking for GBro boards…</div></div></div>
+  <div class="tabs" id="tabs">
+    <button data-tab="boards" class="on">Boards</button><button data-tab="quiz">Quiz</button><button data-tab="poll">Poll</button>
+    <button data-tab="attend">Attendance</button><button data-tab="race">Reaction race</button><button data-tab="light">Light</button>
+  </div>
+</div></header>
+
+<div class="wrap">
+  <!-- ============================================ BOARDS -->
+  <section class="page on" id="p-boards">
+    <div class="card"><h2>Boards <span class="grow"></span><button class="small" onclick="send('all',{cmd:'identify'})">Identify all</button></h2>
+      <div id="boards"><div class="empty">No boards yet. Switch on the GBro boards on the same Wi-Fi as this phone.</div></div></div>
+    <div class="card"><h2>Set every board to</h2>
+      <div class="row"><select id="allMode"><option value="home">Home</option><option value="quiz">Quiz</option><option value="light">Light Lab</option>
+        <option value="music">Music</option><option value="simon">Simon</option><option value="lamp">Lamp</option><option value="reaction">Reaction</option>
+        <option value="poll">Poll</option><option value="iot">IoT</option><option value="gesture">Gesture AI</option><option value="room">Smart Room</option></select>
+        <button class="pri" onclick="send('all',{cmd:'mode',mode:$('allMode').value})" style="flex:none">Set</button></div>
+      <div class="row" style="margin-top:8px"><button onclick="send('all',{cmd:'mute',on:true})" style="flex:1">Mute all</button><button onclick="send('all',{cmd:'mute',on:false})" style="flex:1">Sound on</button></div></div>
+    <div class="card"><h2>Firmware <span class="grow"></span><span class="sub" id="fwInfo"></span></h2>
+      <p class="note" style="margin-top:0">Updates each board over Wi-Fi with the GBro Studio firmware inside this app. Uses the robot PIN from Schl Robo / this app's settings (default 1234).</p>
+      <button style="width:100%;margin-top:8px" id="fwAll" onclick="updateAll()">Update all boards</button></div>
+    <div class="card"><h2>Activity</h2><div class="feed" id="feed"><div>–</div></div></div>
+  </section>
+
+  <!-- ============================================ QUIZ -->
+  <section class="page" id="p-quiz">
+    <div class="card" id="qLive">
+      <h2>Question <span id="qNum"></span><span class="grow"></span><span id="qCount" class="sub"></span></h2>
+      <div class="big" id="qText" style="font-size:22px">Add questions below, then tap Ask.</div>
+      <div id="qOpts"></div>
+      <div class="grid" style="margin-top:12px"><button class="pri" id="qAsk" onclick="ask()">Ask</button><button id="qReveal" onclick="reveal()" disabled>Reveal</button><button onclick="nextQ()">Next ›</button></div>
+      <div id="qAnswers" style="margin-top:10px"></div>
+    </div>
+    <div class="card"><h2>Scoreboard <span class="grow"></span><button class="small" onclick="if(confirm('Reset scores?')){scores={};save();renderScores()}">Reset</button></h2><div id="scores"><div class="empty">No scores yet</div></div>
+      <p class="note">Right answer = 10 points + up to 5 for speed.</p></div>
+    <div class="card"><h2>Questions <span class="grow"></span><button class="small" onclick="loadSamples()">Sample questions</button></h2>
+      <div id="qList"><div class="empty">No questions yet</div></div>
+      <h2 style="margin-top:14px">Add a question</h2>
+      <textarea id="nQ" placeholder="Question (English or தமிழ்)"></textarea>
+      <div class="opt"><span class="letter lA">A</span><input id="nA" placeholder="Answer A"><input type="radio" name="nc" value="1" checked></div>
+      <div class="opt"><span class="letter lB">B</span><input id="nB" placeholder="Answer B"><input type="radio" name="nc" value="2"></div>
+      <div class="opt"><span class="letter lC">C</span><input id="nC" placeholder="Answer C (optional)"><input type="radio" name="nc" value="3"></div>
+      <p class="note">Tick the right answer. The phone reads the question aloud (Tamil questions in the Tamil voice).</p>
+      <button class="pri" style="width:100%;margin-top:8px" onclick="addQ()">Add question</button>
+    </div>
+  </section>
+
+  <!-- ============================================ POLL -->
+  <section class="page" id="p-poll">
+    <div class="card"><h2>Poll</h2>
+      <input id="pQ" placeholder="Question, e.g. Which planet is your favourite?">
+      <div class="opt"><span class="letter lA">A</span><input id="pA" placeholder="Option A"><span></span></div>
+      <div class="opt"><span class="letter lB">B</span><input id="pB" placeholder="Option B"><span></span></div>
+      <div class="opt"><span class="letter lC">C</span><input id="pC" placeholder="Option C (optional)"><span></span></div>
+      <div class="grid g2" style="margin-top:10px"><button class="pri" id="pOpen" onclick="pollOpen()">Open poll</button><button id="pClose" onclick="pollClose()" disabled>Close</button></div>
+      <div class="votes" id="pVotes"></div><p class="note" id="pInfo">Students tap A / B / C on their board. They can change their vote until you close it.</p></div>
+  </section>
+
+  <!-- ============================================ ATTENDANCE -->
+  <section class="page" id="p-attend">
+    <div class="card"><h2>Attendance <span class="grow"></span><span class="sub" id="aCount"></span></h2>
+      <div class="grid g2"><button class="pri" id="aOpen" onclick="attendOpen()">Start</button><button id="aClose" onclick="attendClose()" disabled>Finish</button></div>
+      <div id="aList" style="margin-top:10px"></div>
+      <button style="width:100%;margin-top:10px" onclick="attendCsv()">Download CSV</button>
+      <p class="note">Each student taps any pad on their board. Name the boards on the Boards tab (e.g. the student's name).</p></div>
+  </section>
+
+  <!-- ============================================ REACTION RACE -->
+  <section class="page" id="p-race">
+    <div class="card"><h2>Reaction race</h2>
+      <p class="note" style="margin-top:0">All boards turn orange, then green at the same moment. Fastest touch wins. Touching before green = false start.</p>
+      <button class="pri" style="width:100%;margin-top:8px" onclick="race()">Start race</button>
+      <div id="rList" style="margin-top:10px"><div class="empty">No race yet</div></div></div>
+    <div class="card"><h2>Best of the session</h2><div id="rBest"><div class="empty">–</div></div></div>
+  </section>
+
+  <!-- ============================================ LIGHT -->
+  <section class="page" id="p-light">
+    <div class="card"><h2>Light levels <span class="grow"></span><button class="small" id="lRec" onclick="lightRec()">Record</button><button class="small" onclick="lightCsv()">CSV</button></h2>
+      <canvas id="cv" width="680" height="200"></canvas><div class="legend" id="legend"></div>
+      <p class="note">One line per board (last 2 minutes, 0–100 %). Put boards in sun, shade and dark places and compare. For fast detail, use Light Lab on one board.</p></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const L = ["A", "B", "C"];
+  const store = { get(k, d) { try { const v = localStorage.getItem("class." + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+                  set(k, v) { try { localStorage.setItem("class." + k, JSON.stringify(v)); } catch {} } };
+  function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 2200); }
+  function speak(t) {
+    if (window.LinkXApp && LinkXApp.speakTest) { LinkXApp.speakTest(t); return; }
+    try { const u = new SpeechSynthesisUtterance(t); if (/[஀-௿]/.test(t)) u.lang = "ta-IN"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch {}
+  }
+  window.send = async (to, cmd) => {
+    try { const r = await fetch("/api/gbro/cmd", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ to }, cmd)) });
+      const j = await r.json(); if (!j.ok) toast(j.detail || "Failed"); else if (!j.sent) toast("No board connected"); return j; } catch { toast("App not reachable"); return {}; }
+  };
+
+  // ---------------------------------------------------------------- tabs
+  document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => tab(b.dataset.tab));
+  function tab(n) {
+    document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === "p-" + n));
+    document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === n));
+    store.set("tab", n);
+  }
+
+  // ---------------------------------------------------------------- live data
+  let boards = [], seq = 0, hist = {}, recLight = null;
+  const handlers = [];
+  async function poll() {
+    try {
+      const j = await (await fetch("/api/gbro?since=" + seq, { cache: "no-store" })).json();
+      boards = j.boards; seq = j.seq;
+      for (const e of j.events) { handlers.forEach(h => h(e)); feed(e); }
+      renderBoards();
+      $("sub").textContent = boards.length ? `${boards.length} board${boards.length > 1 ? "s" : ""} connected` : "no boards connected";
+    } catch { $("sub").textContent = "app not reachable"; }
+    setTimeout(poll, 500);
+  }
+  setInterval(() => {                                                  // light history, 1 sample/s per board
+    const t = Date.now();
+    for (const b of boards) { (hist[b.id] = hist[b.id] || []).push([t, b.ldr]); if (hist[b.id].length > 120) hist[b.id].shift(); }
+    if (recLight) recLight.push([t, boards.map(b => [b.label, b.ldr])]);
+    drawLight();
+  }, 1000);
+
+  function feed(e) {
+    const txt = { touch: null, mode: `mode → ${e.mode}`, answer: `answered ${L[e.choice - 1]} (${e.ms} ms)`, vote: `voted ${L[e.choice - 1]}`, present: "present",
+      reaction: e.false_start ? "false start" : `reaction ${e.ms} ms`, simon: `Simon score ${e.score}`, gesture: `gesture “${e.label}” (${e.confidence}%)`,
+      gesture_sample: `learned a “${e.label}” sample`, room: `${e.device} ${e.on ? "on" : "off"}`, alarm: e.ringing ? "ALARM!" : (e.armed ? "alarm armed" : "alarm off"), mark: `mark at ${Math.round(e.ldr)}% light` }[e.ev];
+    if (!txt) return;
+    const f = $("feed");
+    if (f.textContent === "–") f.innerHTML = "";
+    const d = document.createElement("div");
+    d.innerHTML = `<b>${esc(e.label)}</b> ${esc(txt)} <span style="float:right">${new Date(e.t).toLocaleTimeString()}</span>`;
+    f.prepend(d);
+    while (f.children.length > 60) f.lastChild.remove();
+  }
+
+  // ---------------------------------------------------------------- boards
+  let fw = {};
+  fetch("/api/gbro/firmware").then(r => r.json()).then(j => { fw = j; $("fwInfo").textContent = j.bundled ? "in app: v" + j.bundled : "no firmware in this app"; $("fwAll").disabled = !j.bundled; }).catch(() => {});
+  let renderedIds = "";
+  function renderBoards() {
+    const ids = boards.map(b => b.id + b.label).join();
+    if (ids !== renderedIds) {
+      renderedIds = ids;
+      $("boards").innerHTML = boards.length ? boards.map(b => `<div class="board" id="b-${b.id}">
+        <div><b>${esc(b.label)}</b> <span class="meta">${esc(b.id)} · ${esc(b.fw)}</span><div class="meta" data-k="mode"></div></div>
+        <div class="row"><button class="small" onclick="rename('${b.id}')">Name</button><button class="small" onclick="send('${b.id}',{cmd:'identify'})">Find</button><button class="small" onclick="upd('${b.id}')">Update</button></div>
+        <div class="bar"><i data-k="ldr"></i></div></div>`).join("") : '<div class="empty">No boards yet. Switch on the GBro boards on the same Wi-Fi as this phone.</div>';
+    }
+    for (const b of boards) {
+      const el = $("b-" + b.id); if (!el) continue;
+      el.querySelector('[data-k="mode"]').textContent = `mode: ${b.mode || "?"} · light ${Math.round(b.ldr)}%`;
+      el.querySelector('[data-k="ldr"]').style.width = Math.max(2, b.ldr) + "%";
+    }
+  }
+  window.rename = id => { const b = boards.find(x => x.id === id); const n = prompt("Name for this board (e.g. student name):", b ? b.label : ""); if (n !== null) send(id, { cmd: "label", label: n.trim() }); };
+  window.upd = async id => {
+    if (!fw.bundled) { toast("No firmware in this app"); return; }
+    if (!confirm(`Update ${id} to GBro Studio v${fw.bundled}? Keep it switched on.`)) return;
+    toast("Updating " + id + "… (about 30 s)");
+    try { const r = await fetch("/api/gbro/update", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ board: id }) });
+      const j = await r.json(); toast(j.ok ? id + " updated, restarting" : (j.error || j.detail || "Update failed")); } catch { toast("Update failed"); }
+  };
+  window.updateAll = async () => {
+    if (!confirm(`Update all ${boards.length} boards to v${fw.bundled}, one after another?`)) return;
+    for (const b of boards.slice()) { toast("Updating " + b.label + "…");
+      try { const r = await fetch("/api/gbro/update", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ board: b.id }) }); const j = await r.json(); if (!j.ok) toast(b.label + ": " + (j.error || j.detail)); } catch {} }
+    toast("Done");
+  };
+
+  // ---------------------------------------------------------------- quiz
+  let qs = store.get("questions", []), qi = store.get("qi", 0), scores = store.get("scores", {}), qid = 0, qOpenAt = 0, answers = {}, revealed = false;
+  function save() { store.set("questions", qs); store.set("qi", qi); store.set("scores", scores); }
+  window.addQ = () => {
+    const q = $("nQ").value.trim(), o = [$("nA").value.trim(), $("nB").value.trim(), $("nC").value.trim()].filter(Boolean);
+    const c = +document.querySelector('input[name="nc"]:checked').value;
+    if (!q || o.length < 2) { toast("Need a question and at least A and B"); return; }
+    if (c > o.length) { toast("The right answer is empty"); return; }
+    qs.push({ q, o, c }); save(); renderQs(); $("nQ").value = $("nA").value = $("nB").value = $("nC").value = ""; toast("Added");
+  };
+  window.loadSamples = () => {
+    qs = qs.concat([
+      { q: "Which planet is closest to the Sun?", o: ["Venus", "Mercury", "Mars"], c: 2 },
+      { q: "How many legs does an insect have?", o: ["Six", "Eight", "Four"], c: 1 },
+      { q: "What gas do plants take in from the air?", o: ["Oxygen", "Nitrogen", "Carbon dioxide"], c: 3 },
+      { q: "இந்தியாவின் தலைநகரம் எது?", o: ["மும்பை", "புது தில்லி", "சென்னை"], c: 2 },
+      { q: "தண்ணீர் எத்தனை டிகிரி செல்சியஸில் கொதிக்கும்?", o: ["50", "100", "200"], c: 2 },
+      { q: "12 times 12 is?", o: ["124", "144", "122"], c: 2 },
+    ]); save(); renderQs(); toast("6 sample questions added");
+  };
+  window.delQ = i => { qs.splice(i, 1); if (qi >= qs.length) qi = Math.max(0, qs.length - 1); save(); renderQs(); };
+  window.goQ = i => { qi = i; revealed = false; answers = {}; save(); renderQs(); };
+  function renderQs() {
+    $("qList").innerHTML = qs.length ? qs.map((x, i) => `<div class="q ${i === qi ? "cur" : ""}"><span class="t" onclick="goQ(${i})"><b>${i + 1}.</b> ${esc(x.q)}
+      <span class="note">(${L[x.c - 1]})</span></span><button class="small danger" onclick="delQ(${i})">✕</button></div>`).join("") : '<div class="empty">No questions yet</div>';
+    const x = qs[qi];
+    $("qNum").textContent = x ? `${qi + 1} / ${qs.length}` : "";
+    $("qText").textContent = x ? x.q : "Add questions below, then tap Ask.";
+    $("qOpts").innerHTML = x ? x.o.map((o, i) => `<div class="row" style="margin-top:8px"><span class="letter l${L[i]}">${L[i]}</span><span ${revealed && i + 1 === x.c ? 'class="ok"' : ""}>${esc(o)}</span></div>`).join("") : "";
+    $("qAsk").disabled = !x; $("qReveal").disabled = !x || !qOpenAt || revealed;
+    renderAnswers(); renderScores();
+  }
+  window.ask = async () => {
+    const x = qs[qi]; if (!x) return;
+    qid = Date.now() % 1e9; answers = {}; revealed = false; qOpenAt = Date.now();
+    const j = await send("all", { cmd: "quiz_open", q: qid, options: x.o.length });
+    const ta = /[஀-௿]/.test(x.q);
+    speak(x.q + ". " + x.o.map((o, i) => `${L[i]}: ${o}`).join(ta ? ". " : ". "));
+    renderQs();
+    if (j.sent) toast(`Asked ${j.sent} board${j.sent > 1 ? "s" : ""}`);
+  };
+  handlers.push(e => { if (e.ev === "answer" && e.q === qid && !revealed && !answers[e.board]) { answers[e.board] = { label: e.label, choice: e.choice, ms: e.ms }; renderAnswers(); } });
+  function renderAnswers() {
+    const n = Object.keys(answers).length;
+    $("qCount").textContent = qOpenAt ? `${n} / ${boards.length} answered` : "";
+    const x = qs[qi];
+    $("qAnswers").innerHTML = Object.values(answers).sort((a, b) => a.ms - b.ms).map(a => `<div class="ans"><span>${esc(a.label)}</span>
+      <span><span class="letter l${L[a.choice - 1]}">${L[a.choice - 1]}</span> ${(a.ms / 1000).toFixed(1)} s ${revealed ? (a.choice === x.c ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>') : ""}</span></div>`).join("");
+  }
+  window.reveal = async () => {
+    const x = qs[qi]; if (!x || revealed) return;
+    revealed = true;
+    const right = [], wrong = [];
+    for (const [id, a] of Object.entries(answers)) {
+      if (a.choice === x.c) { right.push(id); const bonus = Math.max(0, Math.round(5 - a.ms / 2000)); scores[a.label] = (scores[a.label] || 0) + 10 + bonus; }
+      else wrong.push(id);
+    }
+    const others = boards.map(b => b.id).filter(id => !answers[id]);
+    if (right.length) await send(right, { cmd: "quiz_result", correct: true });
+    if (wrong.length) await send(wrong, { cmd: "quiz_result", correct: false });
+    if (others.length) await send(others, { cmd: "quiz_result", correct: false });
+    speak((/[஀-௿]/.test(x.q) ? "சரியான விடை " : "The answer is ") + L[x.c - 1] + ", " + x.o[x.c - 1]);
+    qOpenAt = 0; save(); renderQs();
+  };
+  window.nextQ = () => { if (qi < qs.length - 1) { qi++; } else toast("That was the last question"); revealed = false; answers = {}; qOpenAt = 0; send("all", { cmd: "quiz_close" }); save(); renderQs(); };
+  window.renderScores = renderScores;
+  function renderScores() {
+    const s = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+    $("scores").innerHTML = s.length ? s.map(([n, v], i) => `<div class="rank"><span class="n">${i + 1}</span><span>${esc(n)}</span><b>${v}</b></div>`).join("") : '<div class="empty">No scores yet</div>';
+  }
+
+  // ---------------------------------------------------------------- poll
+  let pollId = 0, votes = {}, pollOpts = 3;
+  window.pollOpen = async () => {
+    const o = [$("pA").value.trim() || "A", $("pB").value.trim() || "B", $("pC").value.trim()];
+    pollOpts = $("pC").value.trim() ? 3 : 2; pollId = Date.now() % 1e9; votes = {};
+    await send("all", { cmd: "poll_open", id: pollId, options: pollOpts });
+    if ($("pQ").value.trim()) speak($("pQ").value.trim() + ". " + o.slice(0, pollOpts).map((x, i) => `${L[i]}: ${x}`).join(". "));
+    $("pOpen").disabled = true; $("pClose").disabled = false; renderVotes();
+  };
+  window.pollClose = async () => { await send("all", { cmd: "poll_close" }); $("pOpen").disabled = false; $("pClose").disabled = true; pollId = -pollId; renderVotes(true); };
+  handlers.push(e => { if (e.ev === "vote" && e.id === pollId) { votes[e.board] = e.choice; renderVotes(); } });
+  function renderVotes(closed) {
+    const n = [0, 0, 0]; Object.values(votes).forEach(c => n[c - 1]++);
+    const total = Math.max(1, Object.keys(votes).length), labels = [$("pA").value || "A", $("pB").value || "B", $("pC").value || "C"];
+    const col = ["var(--a)", "var(--b)", "var(--c)"];
+    $("pVotes").innerHTML = n.slice(0, pollOpts).map((v, i) => `<div class="vote"><span class="letter l${L[i]}">${L[i]}</span>
+      <div><div class="note" style="margin:0 0 3px">${esc(labels[i])}</div><div class="bar2"><i style="width:${v / total * 100}%;background:${col[i]}"></i></div></div><b>${v} (${Math.round(v / total * 100)}%)</b></div>`).join("");
+    $("pInfo").textContent = `${Object.keys(votes).length} of ${boards.length} voted${closed ? " · poll closed" : ""}`;
+  }
+
+  // ---------------------------------------------------------------- attendance
+  let present = {}, attendOn = false;
+  window.attendOpen = async () => { present = {}; attendOn = true; await send("all", { cmd: "attend_open" }); $("aOpen").disabled = true; $("aClose").disabled = false; renderAttend(); };
+  window.attendClose = async () => { attendOn = false; await send("all", { cmd: "poll_close" }); $("aOpen").disabled = false; $("aClose").disabled = true; renderAttend(); };
+  handlers.push(e => { if (e.ev === "present" && attendOn && !present[e.board]) { present[e.board] = { label: e.label, t: e.t }; renderAttend(); } });
+  function renderAttend() {
+    const rows = boards.map(b => ({ label: b.label, p: present[b.id] })).concat(Object.entries(present).filter(([id]) => !boards.find(b => b.id === id)).map(([, p]) => ({ label: p.label, p })));
+    rows.sort((a, b) => (b.p ? 1 : 0) - (a.p ? 1 : 0) || a.label.localeCompare(b.label));
+    $("aList").innerHTML = rows.map(r => `<div class="ans"><span>${esc(r.label)}</span>${r.p ? `<span class="ok">present · ${new Date(r.p.t).toLocaleTimeString()}</span>` : '<span class="note">–</span>'}</div>`).join("") || '<div class="empty">No boards</div>';
+    $("aCount").textContent = `${Object.keys(present).length} present`;
+  }
+  window.attendCsv = () => {
+    const rows = boards.map(b => [b.label, present[b.id] ? "present" : "absent", present[b.id] ? new Date(present[b.id].t).toLocaleString() : ""]);
+    download("attendance.csv", "name,status,time\n" + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(",")).join("\n"));
+  };
+
+  // ---------------------------------------------------------------- reaction race
+  let raceAt = 0, results = {}, best = store.get("best", {});
+  window.race = async () => {
+    results = {}; raceAt = Date.now();
+    const j = await send("all", { cmd: "reaction_start", delay: 2000 + Math.floor(Math.random() * 3000) });
+    if (j.sent) toast("Get ready…");
+    renderRace();
+  };
+  handlers.push(e => {
+    if (e.ev !== "reaction" || !raceAt || e.t < raceAt || results[e.board]) return;
+    results[e.board] = { label: e.label, ms: e.false_start ? null : e.ms };
+    if (e.ms && !e.false_start && (!best[e.label] || e.ms < best[e.label])) { best[e.label] = e.ms; store.set("best", best); }
+    renderRace();
+  });
+  function renderRace() {
+    const r = Object.values(results).sort((a, b) => (a.ms ?? 1e9) - (b.ms ?? 1e9));
+    $("rList").innerHTML = r.length ? r.map((x, i) => `<div class="rank"><span class="n">${x.ms ? i + 1 : "–"}</span><span>${esc(x.label)}</span><b>${x.ms ? x.ms + " ms" : '<span class="bad">false start</span>'}</b></div>`).join("") : '<div class="empty">Waiting for touches…</div>';
+    const b = Object.entries(best).sort((a, b) => a[1] - b[1]);
+    $("rBest").innerHTML = b.length ? b.map(([n, v], i) => `<div class="rank"><span class="n">${i + 1}</span><span>${esc(n)}</span><b>${v} ms</b></div>`).join("") : '<div class="empty">–</div>';
+  }
+
+  // ---------------------------------------------------------------- light
+  const COLS = ["#3ddc97", "#4f8cff", "#ffb000", "#ff5d8f", "#b07cff", "#40d0e0", "#ff7a3d", "#c8d040"];
+  function drawLight() {
+    const c = $("cv"); if (!c.offsetParent) return;
+    const x = c.getContext("2d"), w = c.width, h = c.height, now = Date.now();
+    x.clearRect(0, 0, w, h);
+    x.strokeStyle = getComputedStyle(document.body).getPropertyValue("--line"); x.lineWidth = 1;
+    for (let g = 0; g <= 4; g++) { const y = h - h * g / 4; x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); }
+    boards.forEach((b, i) => {
+      const d = hist[b.id] || []; if (d.length < 2) return;
+      x.strokeStyle = COLS[i % COLS.length]; x.lineWidth = 2.5; x.beginPath();
+      d.forEach(([t, v], k) => { const px = w - (now - t) / 120000 * w, py = h - v / 100 * h; k ? x.lineTo(px, py) : x.moveTo(px, py); });
+      x.stroke();
+    });
+    $("legend").innerHTML = boards.map((b, i) => `<span><i style="background:${COLS[i % COLS.length]}"></i>${esc(b.label)} ${Math.round(b.ldr)}%</span>`).join("");
+  }
+  window.lightRec = () => { if (recLight) { window._light = recLight; recLight = null; $("lRec").textContent = "Record"; toast(window._light.length + " seconds recorded"); } else { recLight = []; $("lRec").textContent = "Stop"; toast("Recording…"); } };
+  window.lightCsv = () => {
+    const d = recLight || window._light; if (!d || !d.length) { toast("Record first"); return; }
+    const names = [...new Set(d.flatMap(r => r[1].map(x => x[0])))], t0 = d[0][0];
+    download("class-light.csv", "seconds," + names.map(n => `"${n}"`).join(",") + "\n" + d.map(([t, v]) => ((t - t0) / 1000).toFixed(0) + "," + names.map(n => { const f = v.find(x => x[0] === n); return f ? f[1] : ""; }).join(",")).join("\n"));
+  };
+  function download(name, text) {
+    if (window.LinkXApp && LinkXApp.share) { LinkXApp.share(text); return; }          // Android app: share sheet (Drive, WhatsApp, email…)
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" })); a.download = name; a.click(); }
+
+  tab(store.get("tab", "boards"));
+  renderQs(); renderRace(); renderAttend(); poll();
+})();
+</script>
+</body>
+</html>

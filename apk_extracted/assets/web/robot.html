@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Schl Robo</title>
+<meta name="theme-color" content="#0f1216">
+<style>
+  :root {
+    --bg: #0f1216; --panel: #171b21; --panel2: #1f252d; --line: #262c35; --text: #e8ecf1; --muted: #8a94a3;
+    --accent: #3ddc97; --accent-ink: #062016; --warn: #ffb547; --err: #ff5d5d; --code: #0b0e12;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f4f6f8; --panel: #ffffff; --panel2: #eef1f5; --line: #dde2e8; --text: #121820; --muted: #5d6877;
+      --accent: #0f9d63; --accent-ink: #ffffff; --warn: #b26a00; --err: #d32f2f; --code: #eef1f5;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif;
+         padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+  header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px);
+           border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; gap: 10px; padding-top: 10px; padding-bottom: 10px; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 700; }
+  header .grow { flex: 1; min-width: 0; }
+  .sub { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--err); flex: none; }
+  .dot.on { background: var(--accent); }
+  a.back { color: var(--muted); text-decoration: none; font-size: 24px; line-height: 1; padding-right: 2px; }
+  select, input[type=text], input[type=password], input[type=number] {
+    font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; min-width: 0; }
+  input:focus, select:focus { outline: 2px solid color-mix(in srgb, var(--accent) 50%, transparent); border-color: var(--accent); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 12px 0; }
+  .card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin: 0 0 10px; font-weight: 650;
+             display: flex; align-items: center; gap: 8px; }
+  .card h2 .grow { flex: 1; }
+  button { font: inherit; color: var(--text); cursor: pointer; background: var(--panel2); border: 1px solid var(--line);
+           border-radius: 12px; padding: 11px 8px; min-height: 46px; transition: transform .06s; touch-action: manipulation; }
+  button:active { transform: scale(.96); }
+  button.pri { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 650; }
+  button.danger { color: var(--err); }
+  button.small { min-height: 36px; padding: 6px 12px; font-size: 14px; }
+  button.done { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--panel2)); }
+  button.fail { border-color: var(--err); background: color-mix(in srgb, var(--err) 20%, var(--panel2)); }
+  button:disabled { opacity: .5; }
+  .grid { display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); }
+  .grid.g4 { grid-template-columns: repeat(4, 1fr); }
+  .grid.g2 { grid-template-columns: repeat(2, 1fr); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > input[type=text] { flex: 1; }
+  .note { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+  .warn { color: var(--warn); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 12px; padding: 4px 9px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); }
+  .chip.ok { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+  .chip.bad { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+  /* tabs */
+  .tabs { position: fixed; left: 0; right: 0; bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 6; background: var(--panel);
+          border-top: 1px solid var(--line); }
+  .tabs .wrap { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0; }
+  .tabs button { border: 0; border-radius: 0; background: none; color: var(--muted); min-height: 50px; font-size: 13px; display: flex;
+                 flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+  .tabs button b { font-size: 18px; line-height: 1; font-weight: 400; }
+  .tabs button.on { color: var(--accent); font-weight: 650; }
+  .page { display: none; } .page.on { display: block; }
+  .stopbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 7; padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+             background: var(--bg); }
+  .stopbar button { width: 100%; max-width: 608px; display: block; margin: auto; background: var(--err); color: #fff; border: 0;
+                    font-size: 18px; font-weight: 800; letter-spacing: 1px; min-height: 50px; }
+  /* joystick */
+  #joy { position: relative; width: min(78vw, 270px); aspect-ratio: 1; margin: 4px auto; border-radius: 50%;
+         background: radial-gradient(circle, var(--panel2) 0, var(--panel) 72%); border: 1px solid var(--line); touch-action: none; user-select: none; }
+  #joy:before, #joy:after { content: ""; position: absolute; background: var(--line); }
+  #joy:before { left: 50%; top: 14px; bottom: 14px; width: 1px; } #joy:after { top: 50%; left: 14px; right: 14px; height: 1px; }
+  #joy .lbl { position: absolute; font-size: 11px; color: var(--muted); }
+  #knob { position: absolute; width: 34%; height: 34%; border-radius: 50%; left: 33%; top: 33%; background: var(--accent);
+          box-shadow: 0 6px 18px #0007; transition: transform .12s; pointer-events: none; z-index: 1; }
+  #joy.active #knob { transition: none; }
+  .wheels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--muted); font-size: 14px; margin-top: 10px; }
+  .stepper button { min-height: 34px; width: 40px; padding: 2px; }
+  .stepper b { color: var(--text); font-size: 18px; min-width: 22px; text-align: center; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  label.f { display: block; margin: 10px 0 4px; font-size: 13px; color: var(--muted); }
+  .form input, .form select { width: 100%; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dev { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); }
+  .dev:first-child { border-top: 0; }
+  .dev b { font-weight: 600; } .dev .st { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 6px; } .dev.on .st { color: var(--accent); }
+  .dev button { min-height: 40px; padding: 6px 16px; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; } .kv span:nth-child(odd) { color: var(--muted); }
+  .switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 14px; }
+  .switch input { width: 42px; height: 24px; appearance: none; background: var(--line); border-radius: 999px; position: relative; cursor: pointer; margin: 0; flex: none; }
+  .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .15s; }
+  .switch input:checked { background: var(--accent); } .switch input:checked::after { left: 21px; }
+  details > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+  .log { font: 12px/1.5 ui-monospace, Menlo, monospace; color: var(--muted); white-space: pre-wrap; }
+  .toast { position: fixed; left: 50%; bottom: calc(132px + env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: 90vw;
+           background: var(--text); color: var(--bg); padding: 9px 14px; border-radius: 10px; font-size: 14px; opacity: 0;
+           transition: opacity .2s; pointer-events: none; z-index: 9; text-align: center; }
+  .toast.show { opacity: 1; } .toast.err { background: var(--err); color: #fff; }
+  .banner { border-color: var(--warn); }
+  .busy { position: fixed; inset: 0; background: #000a; z-index: 20; display: none; align-items: center; justify-content: center; }
+  .busy.on { display: flex; }
+  .busy div { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; max-width: 300px; text-align: center; }
+  .spin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); margin: 0 auto 12px;
+          animation: sp 1s linear infinite; } @keyframes sp { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="back" href="/app" aria-label="Back">‹</a>
+    <div class="dot" id="dot"></div>
+    <div class="grow">
+      <h1 id="title">Schl Robo</h1>
+      <div class="sub" id="sub">looking for the robot…</div>
+    </div>
+    <select id="robot" aria-label="Robot" style="max-width:40%"></select>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="card banner" id="setupBanner" hidden>
+    <b>Robot is in Wi-Fi setup mode</b>
+    <p class="note">Open the <b>Robot</b> tab → Wi-Fi, choose your Wi-Fi and save. It restarts and joins it.</p>
+  </div>
+  <div class="card" id="offline" hidden>
+    <b>Can't reach the robot</b>
+    <p class="note" id="offlineWhy">Check it is switched on and on the same Wi-Fi as this phone.</p>
+    <p class="note">New robot or eyes showing <b>“Wi-Fi setup”</b>? Connect this phone to the Wi-Fi <b>SchlRobo-Setup</b>
+      (password <b>schlrobo</b>), then tap:</p>
+    <div class="grid g2" style="margin-top:8px"><button onclick="useSetupAddr()">Robot is in setup mode</button><button onclick="tab('robot')">Robot address…</button></div>
+  </div>
+
+  <!-- ===================================================== DRIVE -->
+  <section class="page on" id="p-drive">
+    <div class="card">
+      <div id="joy"><div id="knob"></div></div>
+      <div class="wheels"><span id="wl">L 0</span><span id="mot">idle</span><span id="wr">R 0</span></div>
+      <div class="row" style="margin-top:10px"><span class="note" style="margin:0;width:52px">Speed</span>
+        <input type="range" id="speed" min="30" max="100" onchange="R('speed?v='+this.value)"><span id="speedV" style="width:44px;text-align:right"></span></div>
+    </div>
+    <div class="card">
+      <h2>Moves <span class="grow"></span><span class="stepper" style="margin:0"><button id="minus">−</button><b id="steps">2</b><span>steps</span><button id="plus">+</button></span></h2>
+      <div class="grid">
+        <button data-m="walk_forward" data-s>Forward</button>
+        <button data-m="turn_left" data-s>Turn left</button>
+        <button data-m="turn_right" data-s>Turn right</button>
+        <button data-m="walk_backward" data-s>Back</button>
+        <button data-m="turn_right" data-r="6">Turn around</button>
+        <button data-m="neutral">Stand still</button>
+      </div>
+    </div>
+    <div class="card" id="sonarCard" hidden><h2>Obstacle sensor</h2><div style="font-size:28px;font-weight:700" id="sonar">–</div></div>
+  </section>
+
+  <!-- ===================================================== FUN -->
+  <section class="page" id="p-fun">
+    <div class="card">
+      <h2>Actions</h2>
+      <div class="grid">
+        <button data-m="wave">Wave</button><button data-m="dance">Dance</button><button data-m="shake_head">Say no</button>
+        <button data-m="raise_hands">Hands up</button><button data-m="happy">Happy</button><button data-m="surprised">Surprised</button>
+        <button data-m="sad">Sad</button><button data-m="angry">Angry</button><button data-m="look_left">Look left</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Eyes</h2>
+      <div class="grid g4" id="faces"></div>
+      <div class="grid" style="margin-top:8px"><button data-look="1,0">◀ Left</button><button data-look="0,-1">▲ Up</button><button data-look="-1,0">Right ▶</button></div>
+    </div>
+    <div class="card">
+      <h2>Talk</h2>
+      <div class="row"><input id="sayText" type="text" placeholder="Type for Schl Robo to say" enterkeyhint="send"><button class="pri small" id="sayBtn" style="min-height:42px">Say</button></div>
+      <div class="row" style="margin-top:8px"><input id="askText" type="text" placeholder="Ask the AI (English or தமிழ்)" enterkeyhint="send"><button class="small" id="askBtn" style="min-height:42px">Ask</button></div>
+      <p class="note" id="ai">–</p>
+      <div class="row" style="margin-top:10px"><span class="note" style="margin:0;width:52px">Volume</span>
+        <input type="range" id="vol" min="0" max="100" onchange="R('volume?v='+this.value)"><button class="small" onclick="R('beep')">Beep</button></div>
+    </div>
+  </section>
+
+  <!-- ===================================================== HOME -->
+  <section class="page" id="p-home">
+    <div class="card">
+      <h2>Appliances <span class="grow"></span><span class="chip" id="rxChip">receiver ?</span></h2>
+      <div id="relays"></div>
+      <div class="grid g2" style="margin-top:10px"><button onclick="relay('all',1)">All on</button><button onclick="relay('all',0)">All off</button></div>
+      <p class="note">Switched by the robot through the relay receiver. Receiver address: Robot tab → Settings.</p>
+    </div>
+  </section>
+
+  <!-- ===================================================== ROBOT -->
+  <section class="page" id="p-robot">
+    <div class="card">
+      <h2>Status</h2>
+      <div class="chips" id="chips"></div>
+      <div class="kv" id="info" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Firmware update</h2>
+      <div class="kv"><span>On the robot</span><span id="fwRobot">–</span><span>In this app</span><span id="fwApp">–</span></div>
+      <div class="grid g2" style="margin-top:10px">
+        <button class="pri" id="fwBtn" onclick="updateBundled()">Update robot</button>
+        <button onclick="$('fwFile').click()">From .bin file…</button>
+      </div>
+      <input type="file" id="fwFile" accept=".bin,application/octet-stream" hidden>
+      <p class="note">Keep the robot switched on during the update (about 30 s). It restarts by itself.</p>
+    </div>
+
+    <div class="card form">
+      <h2>Wi-Fi</h2>
+      <label class="f" for="cSsid">Wi-Fi name</label>
+      <div class="row"><select id="cSsidList" style="flex:1"></select><button class="small" onclick="scan()" style="min-height:42px">Scan</button></div>
+      <input id="cSsid" type="text" placeholder="or type the name" style="margin-top:6px">
+      <label class="f" for="cPass">Wi-Fi password</label>
+      <input id="cPass" type="password" placeholder="unchanged" autocomplete="off">
+      <p class="note">Must be the same Wi-Fi as this phone (or this phone's hotspot). 2.4 GHz only.</p>
+    </div>
+
+    <div class="card form">
+      <h2>AI server (this app)</h2>
+      <div class="two">
+        <div><label class="f" for="cHost">Server address</label><input id="cHost" type="text" placeholder="auto (recommended)"></div>
+        <div><label class="f" for="cPort">Port</label><input id="cPort" type="number"></div>
+      </div>
+      <label class="f" for="cTok">Device token</label>
+      <input id="cTok" type="text" placeholder="unchanged" autocomplete="off">
+      <button class="small" style="margin-top:8px" onclick="usePhone()">Use this phone</button>
+      <p class="note">Empty address = the robot finds this phone by itself.</p>
+    </div>
+
+    <div class="card form">
+      <h2>Relay receiver</h2>
+      <div class="two">
+        <div><label class="f" for="cRx">Receiver IP</label><input id="cRx" type="text" placeholder="auto"></div>
+        <div><label class="f" for="cRxPort">Port</label><input id="cRxPort" type="number"></div>
+      </div>
+      <label class="f" for="cRxTok">Receiver token</label>
+      <input id="cRxTok" type="text" placeholder="unchanged" autocomplete="off">
+      <p class="note">Empty IP = found automatically on the Wi-Fi.</p>
+    </div>
+
+    <div class="card form">
+      <h2>Eyes</h2>
+      <div class="switch"><span>Swap left and right eye</span><input type="checkbox" id="cSwap"></div>
+      <div class="switch"><span>Screens upside down</span><input type="checkbox" id="cRot"></div>
+    </div>
+
+    <div class="card form">
+      <h2>Robot PIN</h2>
+      <div class="two">
+        <div><label class="f" for="pinNow">Current PIN</label><input id="pinNow" type="password" autocomplete="off" placeholder="1234"></div>
+        <div><label class="f" for="cNewPin">New PIN (optional)</label><input id="cNewPin" type="password" autocomplete="off" placeholder="unchanged"></div>
+      </div>
+      <p class="note" id="pinNote">Protects these settings and firmware updates.</p>
+    </div>
+
+    <button class="pri" style="width:100%" onclick="saveConfig()">Save to robot</button>
+
+    <div class="card">
+      <details><summary>Motors</summary>
+        <div class="grid g2" style="margin-top:10px">
+          <button onclick="R('test?m=left')">Test left wheel</button><button onclick="R('test?m=right')">Test right wheel</button>
+          <button onclick="R('test?m=straight')">Drive straight 2 s</button><button onclick="R('test?m=spin90')">Spin 90°</button>
+        </div>
+        <p class="note">Wheel turns backwards? Invert it. Drifts? Trim. Turn not 90°? Change the turn time.</p>
+        <div class="two form">
+          <div class="switch"><span>Invert left</span><input type="checkbox" id="mInvL"></div>
+          <div class="switch"><span>Invert right</span><input type="checkbox" id="mInvR"></div>
+          <div><label class="f">Trim (+ slows left)</label><input id="mTrim" type="number" min="-20" max="20"></div>
+          <div><label class="f">Start PWM %</label><input id="mMin" type="number" min="0" max="80"></div>
+          <div><label class="f">Max PWM %</label><input id="mMax" type="number" min="30" max="100"></div>
+          <div><label class="f">Turn 90° (ms)</label><input id="mTurn" type="number" min="100" max="3000" step="10"></div>
+          <div><label class="f">One step (ms)</label><input id="mStep" type="number" min="100" max="3000" step="10"></div>
+        </div>
+        <button class="pri" style="width:100%;margin-top:10px" onclick="saveCal()">Save motors</button>
+      </details>
+    </div>
+
+    <div class="card form">
+      <details><summary>This app's robot address</summary>
+        <label class="f" for="aHost">Robot address</label>
+        <input id="aHost" type="text" placeholder="schlrobo.local">
+        <p class="note">Used when the robot isn't connected to the AI yet. Setup mode: 192.168.4.1</p>
+        <button class="small" style="margin-top:8px" onclick="saveAppHost()">Save</button>
+      </details>
+    </div>
+
+    <div class="card">
+      <details><summary>Robot log</summary><div class="log" id="log" style="margin-top:8px">–</div></details>
+    </div>
+
+    <div class="grid g2">
+      <button onclick="restart()">Restart robot</button>
+      <button class="danger" onclick="factory()">Factory reset</button>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs"><div class="wrap">
+  <button data-tab="drive" class="on"><b>✥</b>Drive</button>
+  <button data-tab="fun"><b>☺</b>Fun</button>
+  <button data-tab="home"><b>⌂</b>Home</button>
+  <button data-tab="robot"><b>⚙</b>Robot</button>
+</div></nav>
+<div class="stopbar"><button id="stop">STOP</button></div>
+<div class="toast" id="toast"></div>
+<div class="busy" id="busy"><div><div class="spin"></div><b id="busyT">Working…</b><p class="note" id="busyN"></p></div></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  window.$ = $;
+  const store = {
+    get(k, d = "") { try { return localStorage.getItem("schl." + k) ?? d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem("schl." + k, v); } catch {} },
+  };
+  const FACES = ["neutral", "happy", "sad", "angry", "surprised", "sleepy", "thinking", "listening"];
+  const RL = [["light", "Light"], ["fan", "Fan"], ["tv", "TV"], ["pump", "Pump"]];
+  let app = {}, rs = null, cfgLoaded = false, calLoaded = false, steps = Number(store.get("steps", "2")) || 2, fails = 0;
+
+  function toast(t, err) { const e = $("toast"); e.textContent = t; e.classList.toggle("err", !!err); e.classList.add("show");
+    clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), err ? 3500 : 1800); }
+  function busy(on, t, n) { $("busy").classList.toggle("on", on); if (t) $("busyT").textContent = t; $("busyN").textContent = n || ""; }
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // ---- talk to the robot through the app (/api/robot/<path>)
+  function url(path) { const d = $("robot").value; return "/api/robot/" + path + (d ? (path.includes("?") ? "&" : "?") + "_dev=" + encodeURIComponent(d) : ""); }
+  async function R(path, opts, quiet) {
+    try {
+      const r = await fetch(url(path), opts);
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.ok === false) { if (!quiet) toast(j.error || j.detail || "Failed", true); return null; }
+      return j;
+    } catch { if (!quiet) toast("Robot not reachable", true); return null; }
+  }
+  window.R = R;
+  function flash(b, ok) { if (!b) return; b.classList.add(ok ? "done" : "fail"); setTimeout(() => b.classList.remove("done", "fail"), 600); }
+
+  // ---- tabs
+  window.tab = name => {
+    document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === "p-" + name));
+    document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+    store.set("tab", name);
+    if (name === "robot") { loadConfig(); loadFirmware(); }
+    window.scrollTo(0, 0);
+  };
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => tab(b.dataset.tab));
+
+  // ---- moves, eyes, relays
+  const showSteps = () => { $("steps").textContent = steps; store.set("steps", String(steps)); };
+  $("minus").onclick = () => { steps = Math.max(1, steps - 1); showSteps(); };
+  $("plus").onclick = () => { steps = Math.min(10, steps + 1); showSteps(); };
+  showSteps();
+  $("faces").innerHTML = FACES.map(f => `<button data-face="${f}" style="text-transform:capitalize;font-size:13px">${f}</button>`).join("");
+  $("relays").innerHTML = RL.map(([k, n]) => `<div class="dev" id="r_${k}"><b>${n}<span class="st"></span></b>` +
+    `<button data-relay="${k}" data-on="1">On</button><button data-relay="${k}" data-on="0">Off</button></div>`).join("");
+  window.relay = async (d, s, b) => { const j = await R(`relay?dev=${d}&state=${s}`); flash(b, !!j); if (j) toast(`${d} ${s ? "on" : "off"}`); };
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.m) {
+      const rep = b.dataset.r || (b.hasAttribute("data-s") ? steps : "");
+      flash(b, !!(await R("motion?name=" + b.dataset.m + (rep ? "&repeat=" + rep : ""))));
+    } else if (b.dataset.face) flash(b, !!(await R("face?name=" + b.dataset.face)));
+    else if (b.dataset.look) { const [x, y] = b.dataset.look.split(","); flash(b, !!(await R(`look?x=${x}&y=${y}`))); }
+    else if (b.dataset.relay) relay(b.dataset.relay, Number(b.dataset.on), b);
+  });
+  $("stop").onclick = () => { joyStop(); R("stop"); if (navigator.vibrate) navigator.vibrate(30); };
+
+  // ---- say / ask
+  async function say() {
+    const t = $("sayText").value.trim(), d = $("robot").value || (app.devices || [])[0];
+    if (!t) return;
+    if (!d) { toast("Robot isn't connected to the AI yet", true); return; }
+    const r = await fetch(`/api/devices/${encodeURIComponent(d)}/say`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: t }) });
+    if (r.ok) { $("sayText").value = ""; toast("Speaking"); } else toast("Robot isn't connected to the AI", true);
+  }
+  async function ask() {
+    const t = $("askText").value.trim();
+    if (!t) return;
+    if (await R("chat?text=" + encodeURIComponent(t))) { $("askText").value = ""; toast("Asked — listen to the robot"); }
+  }
+  $("sayBtn").onclick = say; $("sayText").addEventListener("keydown", e => { if (e.key === "Enter") say(); });
+  $("askBtn").onclick = ask; $("askText").addEventListener("keydown", e => { if (e.key === "Enter") ask(); });
+
+  // ---- joystick (sends while held; the robot stops by itself if the messages stop)
+  const joy = $("joy"), knob = $("knob");
+  let jx = 0, jy = 0, held = false, inflight = false, timer = null;
+  function joyPos(e) {
+    const r = joy.getBoundingClientRect(), rad = r.width / 2 - r.width * .17;
+    let x = (e.clientX - r.left - r.width / 2) / rad, y = (e.clientY - r.top - r.height / 2) / rad;
+    const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
+    jx = x; jy = y; knob.style.transform = `translate(${x * rad}px,${y * rad}px)`;
+  }
+  function joySend() {
+    if (inflight) return;
+    const f = -jy, t = jx;
+    let l = f + t * .8, r = f - t * .8;
+    const m = Math.max(1, Math.abs(l), Math.abs(r));
+    l = Math.round(l / m * 100); r = Math.round(r / m * 100);
+    if (Math.abs(jx) < .12 && Math.abs(jy) < .12) l = r = 0;
+    inflight = true;
+    fetch(url(`drive?l=${l}&r=${r}`)).catch(() => {}).finally(() => inflight = false);
+  }
+  window.joyStop = () => { if (!held && !timer) return; held = false; joy.classList.remove("active"); clearInterval(timer); timer = null; jx = jy = 0; knob.style.transform = ""; fetch(url("drive?l=0&r=0")).catch(() => {}); };
+  joy.addEventListener("pointerdown", e => { held = true; joy.classList.add("active"); joy.setPointerCapture(e.pointerId); joyPos(e); joySend(); timer = setInterval(joySend, 150); });
+  joy.addEventListener("pointermove", e => { if (held) joyPos(e); });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => joy.addEventListener(ev, () => { if (held) joyStop(); }));
+  document.addEventListener("visibilitychange", () => { if (document.hidden) joyStop(); });
+
+  // ---- robot settings
+  async function loadConfig(force) {
+    if (cfgLoaded && !force) return;
+    const c = await R("config", undefined, true);
+    if (!c) return;
+    cfgLoaded = true;
+    $("cSsid").value = c.ssid || ""; $("cSsidList").innerHTML = `<option value="">${esc(c.ssid || "choose…")}</option>`;
+    $("cPass").placeholder = c.pass_set ? "unchanged" : "no password";
+    $("cHost").value = c.server_host || ""; $("cPort").value = c.server_port || 8000;
+    $("cTok").placeholder = c.server_token_set ? "set (unchanged)" : "none";
+    $("cRx").value = c.rx_ip || ""; $("cRxPort").value = c.rx_port || 80;
+    $("cRxTok").placeholder = c.rx_token_set ? "set (unchanged)" : "none";
+    $("cSwap").checked = !!c.eye_swap; $("cRot").checked = c.eye_rotate == 2;
+    $("pinNote").innerHTML = c.pin_default ? '<span class="warn">The PIN is still 1234 — set your own.</span>' : "Protects these settings and firmware updates.";
+  }
+  $("cSsidList").onchange = () => { if ($("cSsidList").value) $("cSsid").value = $("cSsidList").value; };
+  window.scan = async () => {
+    toast("Scanning Wi-Fi…");
+    const j = await R("wifi/scan");
+    if (!j) return;
+    $("cSsidList").innerHTML = '<option value="">choose…</option>' + j.networks.map(n =>
+      `<option value="${esc(n.ssid)}">${esc(n.ssid)} (${n.rssi} dBm${n.open ? ", open" : ""})</option>`).join("");
+    toast(j.networks.length + " networks found");
+  };
+  window.usePhone = () => { $("cHost").value = app.ip || ""; $("cPort").value = app.port || 8000;
+    fetch("/api/settings").then(r => r.json()).then(s => { $("cTok").value = s.device_token || ""; if (!s.device_token) $("cTok").placeholder = "none"; }); toast("Filled with this phone's address"); };
+  function pin() { return $("pinNow").value || app.robot_pin || ""; }
+  window.saveConfig = async () => {
+    const f = new URLSearchParams();
+    f.set("ssid", $("cSsid").value.trim());
+    if ($("cPass").value) f.set("pass", $("cPass").value);
+    f.set("server_host", $("cHost").value.trim()); f.set("server_port", $("cPort").value || "8000");
+    if ($("cTok").value) f.set("server_token", $("cTok").value.trim());
+    f.set("rx_ip", $("cRx").value.trim()); f.set("rx_port", $("cRxPort").value || "80");
+    if ($("cRxTok").value) f.set("rx_token", $("cRxTok").value.trim());
+    f.set("eye_swap", $("cSwap").checked ? "1" : "0"); f.set("eye_rotate", $("cRot").checked ? "2" : "0");
+    if ($("cNewPin").value) f.set("new_pin", $("cNewPin").value);
+    const p = pin();
+    const j = await R("config" + (p ? "?pin=" + encodeURIComponent(p) : ""), { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: f.toString() });
+    if (!j) return;
+    if ($("cNewPin").value) await saveApp({ robot_pin: $("cNewPin").value });
+    else if ($("pinNow").value) await saveApp({ robot_pin: $("pinNow").value });
+    $("cPass").value = ""; $("cTok").value = ""; $("cRxTok").value = ""; $("cNewPin").value = "";
+    if (j.restart) {
+      if (app.robot_host === "192.168.4.1") await saveApp({ robot_host: "schlrobo.local" });
+      toast("Saved. Robot restarting…");
+      if (rs && rs.setup_ap) toast("Saved. Connect this phone back to your Wi-Fi.");
+    } else toast("Saved");
+    cfgLoaded = false;
+    setTimeout(() => loadConfig(true), 6000);
+  };
+  window.saveCal = async () => {
+    const q = `cal?invL=${$("mInvL").checked ? 1 : 0}&invR=${$("mInvR").checked ? 1 : 0}&trim=${$("mTrim").value}&min=${$("mMin").value}&max=${$("mMax").value}&turn90=${$("mTurn").value}&step=${$("mStep").value}`;
+    if (await R(q)) toast("Motors saved");
+  };
+  window.restart = async () => { if (!confirm("Restart the robot?")) return; const p = pin();
+    if (await R("restart?pin=" + encodeURIComponent(p), { method: "POST" })) toast("Restarting…"); };
+  window.factory = async () => { if (!confirm("Reset ALL robot settings (Wi-Fi, PIN, motors) to the first-flash values?")) return;
+    const p = pin(); if (await R("factory-reset?pin=" + encodeURIComponent(p), { method: "POST" })) toast("Reset. Robot restarting…"); };
+
+  // ---- app settings (robot address / PIN live in the app)
+  async function saveApp(o) {
+    await fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(o) });
+    await loadApp();
+  }
+  window.saveAppHost = async () => { await saveApp({ robot_host: $("aHost").value.trim() }); toast("Saved"); fails = 0; };
+  window.useSetupAddr = async () => { await saveApp({ robot_host: "192.168.4.1" }); $("aHost").value = "192.168.4.1"; toast("Looking at 192.168.4.1…"); };
+  async function loadApp() {
+    try {
+      const s = await (await fetch("/api/settings", { cache: "no-store" })).json();
+      app.robot_host = s.robot_host; app.robot_pin = s.robot_pin;
+      if (document.activeElement !== $("aHost")) $("aHost").value = s.robot_host || "";
+    } catch {}
+  }
+
+  // ---- firmware update
+  async function loadFirmware() {
+    try { const f = await (await fetch("/api/firmware")).json(); app.fw = f.bundled; } catch {}
+    $("fwApp").textContent = app.fw ? "v" + app.fw : "none";
+    const robotFw = rs ? rs.fw : "";
+    $("fwRobot").textContent = robotFw ? "v" + robotFw : "–";
+    const newer = app.fw && robotFw && cmpVer(app.fw, robotFw) > 0;
+    $("fwBtn").disabled = !app.fw || !rs;
+    $("fwBtn").textContent = !app.fw ? "No update in app" : newer ? `Update to v${app.fw}` : (robotFw === app.fw ? "Up to date (reinstall)" : `Install v${app.fw}`);
+  }
+  const cmpVer = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number);
+    for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); } return 0; };
+  window.updateBundled = async () => {
+    if (!confirm(`Install firmware v${app.fw} on the robot? Keep it switched on.`)) return;
+    busy(true, "Updating robot…", "Sending firmware. About 30 seconds.");
+    const p = pin();
+    const j = await R("ota-bundled" + (p ? "?pin=" + encodeURIComponent(p) : ""), { method: "POST" });
+    busy(false);
+    if (j) { toast("Updated! Robot restarting…"); setTimeout(loadFirmware, 15000); }
+  };
+  $("fwFile").onchange = async () => {
+    const file = $("fwFile").files[0];
+    if (!file) return;
+    if (!/\.bin$/i.test(file.name) && !confirm(file.name + " is not a .bin file. Send it anyway?")) return;
+    const fd = new FormData(); fd.append("firmware", file, file.name);
+    busy(true, "Updating robot…", `Sending ${file.name} (${Math.round(file.size / 1024)} KB)`);
+    const p = pin();
+    const j = await R("ota" + (p ? "?pin=" + encodeURIComponent(p) : ""), { method: "POST", body: fd });
+    busy(false);
+    $("fwFile").value = "";
+    if (j) toast("Updated! Robot restarting…");
+  };
+
+  // ---- status polling
+  function chip(t, ok) { return `<span class="chip ${ok === true ? "ok" : ok === false ? "bad" : ""}">${esc(t)}</span>`; }
+  async function poll() {
+    try { app = Object.assign(app, await (await fetch("/api/status", { cache: "no-store" })).json()); } catch {}
+    const sel = $("robot"), cur = sel.value || store.get("robot"), devs = app.devices || [];
+    sel.innerHTML = devs.length ? devs.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("") : `<option value="">${esc(app.robot_host || "robot")}</option>`;
+    if (devs.includes(cur)) sel.value = cur;
+    $("title").textContent = app.robot_name || "Schl Robo";
+
+    const s = await R("status", undefined, true);
+    rs = s;
+    if (!s) { fails++; } else fails = 0;
+    $("dot").classList.toggle("on", !!s);
+    $("offline").hidden = !!s || fails < 2;
+    if (!s) {
+      $("sub").textContent = "not reachable" + (app.robot_host && !devs.length ? " at " + app.robot_host : "");
+      setTimeout(poll, 2500);
+      return;
+    }
+    $("setupBanner").hidden = !s.setup_ap;
+    $("sub").textContent = `v${s.fw} · ${s.ip || "192.168.4.1"} · AI ${s.ai.connected ? "online" : "offline"}`;
+    $("wl").textContent = "L " + s.drive.left; $("wr").textContent = "R " + s.drive.right; $("mot").textContent = s.drive.motion;
+    if (document.activeElement !== $("speed")) $("speed").value = s.drive.speed; $("speedV").textContent = s.drive.speed + "%";
+    if (document.activeElement !== $("vol")) $("vol").value = s.volume;
+    $("sonarCard").hidden = s.drive.sonar < 0;
+    if (s.drive.sonar >= 0) $("sonar").textContent = s.drive.sonar >= 999 ? "clear" : s.drive.sonar + " cm";
+    $("ai").textContent = s.ai.reply ? `Heard: ${s.ai.heard || "–"} · Reply: ${s.ai.reply}` : `AI: ${s.ai.state}`;
+    $("rxChip").className = "chip " + (s.receiver.online ? "ok" : "bad"); $("rxChip").textContent = s.receiver.online ? "receiver online" : "receiver offline";
+    RL.forEach(([k]) => { const e = $("r_" + k), v = s.receiver[k]; e.className = "dev" + (v === 1 ? " on" : ""); e.querySelector(".st").textContent = v === 1 ? "on" : v === 0 ? "off" : ""; });
+    const b = s.battery;
+    $("chips").innerHTML = chip(s.ai.connected ? "AI online" : "AI offline", s.ai.connected) +
+      chip(`Eyes ${s.eyes.left && s.eyes.right ? "ok" : "check wiring"}`, s.eyes.left && s.eyes.right) +
+      chip(b.wired ? `${b.volts.toFixed(2)} V · ${b.pct}%` : "Battery not wired", b.wired ? !b.low : null) +
+      chip(`Wi-Fi ${s.rssi} dBm`, s.rssi > -75 ? true : s.rssi < -85 ? false : null) +
+      (s.drive.sonar >= 0 ? chip("Sonar " + (s.drive.sonar >= 999 ? "clear" : s.drive.sonar + " cm"), true) : "");
+    $("info").innerHTML = `<span>Robot</span><span>${esc(s.id)} · v${esc(s.fw)}</span><span>Address</span><span>${esc(s.ip)}</span>` +
+      `<span>AI server</span><span>${esc(s.ai.server || "searching…")}</span><span>Receiver</span><span>${esc(s.receiver.ip || "searching…")}</span>` +
+      `<span>Eyes</span><span>left ${s.eyes.left ? "ok" : "MISSING"} · right ${s.eyes.right ? "ok" : "MISSING"} · ${esc(s.eyes.face)}</span>` +
+      `<span>Uptime</span><span>${Math.floor(s.uptime / 60)} min</span><span>Free memory</span><span>${(s.heap / 1024).toFixed(0)} KB</span>`;
+    $("log").textContent = (s.log || []).join("\n") || "–";
+    if (!calLoaded && s.cal) { const c = s.cal; $("mInvL").checked = c.invL; $("mInvR").checked = c.invR; $("mTrim").value = c.trim; $("mMin").value = c.min;
+      $("mMax").value = c.max; $("mTurn").value = c.turn90; $("mStep").value = c.step; calLoaded = true; }
+    if ($("p-robot").classList.contains("on")) { loadConfig(); if ($("fwRobot").textContent === "–") loadFirmware(); }
+    setTimeout(poll, 1500);
+  }
+  $("robot").onchange = () => { store.set("robot", $("robot").value); cfgLoaded = calLoaded = false; };
+
+  loadApp().then(() => { tab(store.get("tab", "drive")); poll(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "g-bro-ppg-web",
+  "version": "1.1.0",
+  "description": "G-Bro PPG - Exact APK-Based Web Application",
+  "main": "server/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js",
+    "test": "node test/run_all.js"
+  },
+  "keywords": [
+    "gbro",
+    "gppg",
+    "blockly",
+    "gscript",
+    "stem",
+    "robotics"
+  ],
+  "author": "Link X Team & Antigravity",
+  "license": "ISC"
+}

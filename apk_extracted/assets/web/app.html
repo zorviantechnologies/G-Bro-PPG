@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Link X Server</title>
+<meta name="theme-color" content="#0f1216">
+<style>
+  :root {
+    --bg: #0f1216; --panel: #171b21; --panel2: #1c2128; --line: #262c35; --text: #e8ecf1; --muted: #8a94a3;
+    --accent: #3ddc97; --accent-ink: #062016; --warn: #ffb547; --err: #ff6b6b; --code: #0b0e12;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f4f6f8; --panel: #ffffff; --panel2: #f7f9fb; --line: #dde2e8; --text: #121820; --muted: #5d6877;
+      --accent: #0f9d63; --accent-ink: #ffffff; --warn: #b26a00; --err: #c62828; --code: #eef1f5;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif;
+    padding-bottom: 90px;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+  header { padding: 18px 0 8px; display: flex; align-items: center; gap: 12px; }
+  header h1 { font-size: 20px; margin: 0; font-weight: 700; letter-spacing: .2px; }
+  header .ver { color: var(--muted); font-size: 12px; }
+  header .grow { flex: 1; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 12px 0; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin: 0 0 12px; font-weight: 650; }
+  .hero { display: flex; gap: 14px; align-items: center; }
+  .pulse { width: 14px; height: 14px; border-radius: 50%; background: var(--err); flex: none; }
+  .pulse.on { background: var(--accent); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); animation: p 2s infinite; }
+  @keyframes p { 70% { box-shadow: 0 0 0 10px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+  .hero .big { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; word-break: break-all; }
+  .hero .small { color: var(--muted); font-size: 13px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .chip { font-size: 12px; padding: 4px 9px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); }
+  .chip.ok { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+  .chip.bad { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .steps li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .steps li:first-child { border-top: 0; padding-top: 0; }
+  .tick { width: 22px; height: 22px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 13px; font-weight: 700;
+          border: 2px solid var(--line); color: transparent; }
+  .tick.ok { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .steps .txt { flex: 1; min-width: 0; }
+  .steps .txt b { display: block; font-weight: 600; }
+  .steps .txt span { color: var(--muted); font-size: 13px; }
+  button, .btn { font: inherit; cursor: pointer; border-radius: 10px; padding: 9px 14px; border: 1px solid var(--line);
+                 background: var(--panel2); color: var(--text); text-decoration: none; display: inline-block; }
+  button.primary, .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 650; }
+  button.small { padding: 6px 10px; font-size: 13px; }
+  button.danger { color: var(--err); }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .talk { width: 100%; padding: 14px; font-size: 16px; margin-top: 4px; }
+  pre { background: var(--code); border: 1px solid var(--line); border-radius: 10px; padding: 12px; overflow-x: auto;
+        font: 13px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; margin: 8px 0; white-space: pre; }
+  .note { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+  .warn { color: var(--warn); }
+  label.f { display: block; margin: 12px 0 4px; font-size: 13px; color: var(--muted); }
+  input[type=text], input[type=password], input[type=number], select {
+    width: 100%; font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 12px; }
+  input:focus, select:focus { outline: 2px solid color-mix(in srgb, var(--accent) 50%, transparent); border-color: var(--accent); }
+  .pw { display: flex; gap: 6px; } .pw input { flex: 1; }
+  .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+  .switch input { width: 44px; height: 26px; appearance: none; background: var(--line); border-radius: 999px; position: relative; cursor: pointer; flex: none; }
+  .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; }
+  .switch input:checked { background: var(--accent); }
+  .switch input:checked::after { left: 21px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  details.group { border-top: 1px solid var(--line); }
+  details.group:first-of-type { border-top: 0; }
+  details.group > summary { list-style: none; cursor: pointer; padding: 12px 0; display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  details.group > summary::-webkit-details-marker { display: none; }
+  details.group > summary::after { content: "›"; margin-left: auto; color: var(--muted); transform: rotate(90deg); transition: transform .15s; font-size: 20px; }
+  details.group[open] > summary::after { transform: rotate(-90deg); }
+  details.group > div { padding-bottom: 14px; }
+  .model { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .model:first-child { border-top: 0; padding-top: 0; }
+  .model .txt { flex: 1; min-width: 0; }
+  .model .txt span { color: var(--muted); font-size: 13px; display: block; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+  .bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+  .log { max-height: 320px; overflow-y: auto; font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap;
+         word-break: break-word; background: var(--code); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  .log .E { color: var(--err); } .log .W { color: var(--warn); }
+  .savebar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+             background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--line);
+             display: none; }
+  .savebar.show { display: block; }
+  .savebar .wrap { display: flex; gap: 10px; align-items: center; }
+  .savebar .wrap span { flex: 1; color: var(--muted); font-size: 14px; }
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--text); color: var(--bg);
+           padding: 8px 14px; border-radius: 10px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .phone-only { }
+  body.remote .phone-only { display: none !important; }
+  .remote-note { display: none; }
+  body.remote .remote-note { display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="title">Link X Server</h1>
+      <div class="ver" id="ver">v3.0</div>
+    </div>
+    <div class="grow"></div>
+    <a class="btn small" href="/class" style="padding:6px 12px">Class</a>
+    <a class="btn small ctl-link" href="/control" style="padding:6px 12px">Control</a>
+  </header>
+
+  <div class="card remote-note"><p class="note" style="margin:0">You are viewing this from another device. Settings can only be changed in the app on the phone.</p></div>
+
+  <!-- status -->
+  <div class="card">
+    <div class="hero">
+      <div class="pulse" id="dot"></div>
+      <div style="min-width:0">
+        <div class="big" id="addr">starting…</div>
+        <div class="small" id="robots">—</div>
+      </div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="row" style="margin-top:4px;flex-wrap:nowrap">
+      <button class="primary talk" style="flex:1" onclick="location.href=ctlUrl()">Control robot</button>
+      <button class="talk" style="flex:1" onclick="location.href='/'">Talk</button>
+    </div>
+    <button class="talk" id="classBtn" style="width:100%;margin-top:8px" onclick="location.href='/class'">Class (GBro boards)</button>
+  </div>
+
+  <!-- checklist -->
+  <div class="card">
+    <h2>Setup</h2>
+    <ul class="steps" id="steps"></ul>
+  </div>
+
+  <!-- robot config -->
+  <div class="card">
+    <h2>Robot settings (config.h)</h2>
+    <p class="note" style="margin-top:0">Put these in <code>firmware/linkx_main/config.h</code> and flash the robot once. The robot then finds this phone by itself (mDNS), even if the phone's address changes.</p>
+    <pre id="cfg"></pre>
+    <div class="row">
+      <button class="small" onclick="copy($('cfg').textContent)">Copy</button>
+      <button class="small phone-only" onclick="shareCfg()">Share</button>
+    </div>
+    <p class="note">The phone and the robot must be on the same Wi-Fi. If mDNS doesn't find the phone, set <code>SERVER_HOST</code> to <b id="ipHint">the phone's IP</b> instead.</p>
+  </div>
+
+  <!-- models -->
+  <div class="card phone-only">
+    <h2>Offline models</h2>
+    <div id="models"></div>
+    <p class="note">Downloaded once over the internet, then everything runs on the phone. Use Wi-Fi: Whisper small is about 360 MB.</p>
+  </div>
+
+  <!-- settings -->
+  <div class="card" id="settingsCard">
+    <h2>Settings</h2>
+
+    <details class="group" open>
+      <summary>AI brain</summary>
+      <div>
+        <label class="f" for="llm_provider">Provider</label>
+        <select id="llm_provider" data-k><option value="gemini">Google Gemini</option><option value="openai">OpenAI</option></select>
+        <div data-show="llm_provider=gemini">
+          <label class="f" for="gemini_api_key">Gemini API key</label>
+          <div class="pw"><input id="gemini_api_key" data-k type="password" autocomplete="off" placeholder="paste your key"><button class="small" data-eye="gemini_api_key">Show</button></div>
+          <p class="note">Free key at <a href="#" onclick="ext('https://aistudio.google.com/apikey');return false">aistudio.google.com/apikey</a>.</p>
+          <label class="f" for="gemini_model">Model</label>
+          <input id="gemini_model" data-k type="text">
+          <label class="f" for="gemini_thinking_level">Thinking level</label>
+          <select id="gemini_thinking_level" data-k><option value="minimal">minimal (fastest)</option><option value="low">low</option><option value="medium">medium</option><option value="high">high</option><option value="">model default</option></select>
+        </div>
+        <div data-show="llm_provider=openai">
+          <label class="f" for="openai_api_key">OpenAI API key</label>
+          <div class="pw"><input id="openai_api_key" data-k type="password" autocomplete="off" placeholder="sk-…"><button class="small" data-eye="openai_api_key">Show</button></div>
+          <label class="f" for="openai_model">Model</label>
+          <input id="openai_model" data-k type="text">
+          <label class="f" for="openai_reasoning_effort">Reasoning effort</label>
+          <select id="openai_reasoning_effort" data-k><option value="low">low</option><option value="minimal">minimal</option><option value="medium">medium</option><option value="">model default</option></select>
+        </div>
+        <label class="f" for="history_turns">Conversation memory (turns per robot)</label>
+        <input id="history_turns" data-k type="number" min="0" max="20">
+      </div>
+    </details>
+
+    <details class="group">
+      <summary>Speech &amp; language</summary>
+      <div>
+        <label class="f" for="language">Language</label>
+        <select id="language" data-k><option value="auto">English + Tamil (detect each time)</option><option value="en">English only</option><option value="ta">Tamil only</option></select>
+        <label class="f" for="stt_engine">Speech-to-text</label>
+        <select id="stt_engine" data-k><option value="phone">Whisper on the phone (offline, free)</option><option value="gemini">Gemini (cloud: fastest, best Tamil)</option></select>
+        <div data-show="stt_engine=phone">
+          <label class="f" for="whisper_model">Whisper size</label>
+          <select id="whisper_model" data-k><option value="tiny">tiny — fastest, weak Tamil</option><option value="base">base — balanced</option><option value="small">small — best Tamil, slow</option></select>
+          <label class="f" for="whisper_threads">CPU threads</label>
+          <select id="whisper_threads" data-k><option value="2">2</option><option value="4">4</option><option value="6">6</option><option value="8">8</option></select>
+          <p class="note" id="sttHint"></p>
+        </div>
+        <p class="note" data-show="stt_engine=gemini">Uses the Gemini key above. Each command costs a little API usage and needs internet.</p>
+      </div>
+    </details>
+
+    <details class="group">
+      <summary>Voice</summary>
+      <div>
+        <p class="note" style="margin-top:0">Link X speaks with this phone's text-to-speech voices. For Tamil, install the Tamil voice in Android's text-to-speech settings (Google: Settings → Install voice data → Tamil).</p>
+        <div class="row phone-only" style="margin-top:10px">
+          <button class="small" onclick="LinkXApp.openTtsSettings()">Open voice settings</button>
+          <button class="small" onclick="LinkXApp.speakTest('Hello! I am Link X.')">Test English</button>
+          <button class="small" onclick="LinkXApp.speakTest('வணக்கம்! நான் லிங்க் எக்ஸ்.')">Test Tamil</button>
+        </div>
+        <label class="f" for="tts_speed">Speed <span id="tts_speed_v"></span></label>
+        <input id="tts_speed" data-k type="range" min="0.5" max="2" step="0.05">
+        <label class="f" for="tts_pitch">Pitch <span id="tts_pitch_v"></span></label>
+        <input id="tts_pitch" data-k type="range" min="0.5" max="2" step="0.05">
+      </div>
+    </details>
+
+    <details class="group">
+      <summary>Wake word</summary>
+      <div>
+        <div class="switch"><span>Listen for "Link X" / "Robot" on the phone</span><input id="wake_stream" data-k type="checkbox"></div>
+        <p class="note">On: the robot streams its idle microphone here and the phone listens only for the wake words. Off: the robot records any loud sound.</p>
+        <label class="f" for="wake_min_rms">Sensitivity (higher = needs a louder voice)</label>
+        <input id="wake_min_rms" data-k type="number" min="50" max="3000" step="50">
+      </div>
+    </details>
+
+    <details class="group">
+      <summary>Robotic arm</summary>
+      <div>
+        <label class="f" for="arm_url">Arm address (empty = no arm)</label>
+        <input id="arm_url" data-k type="text" placeholder="http://linkx-arm.local">
+        <p class="note">Use the IP the arm prints on its Serial Monitor if the name doesn't work, e.g. http://192.168.1.120 · <a href="/api/arm/status" target="_blank">test</a></p>
+      </div>
+    </details>
+
+    <details class="group">
+      <summary>Weather &amp; time</summary>
+      <div>
+        <label class="f" for="owm_api_key">OpenWeatherMap API key</label>
+        <div class="pw"><input id="owm_api_key" data-k type="password" autocomplete="off"><button class="small" data-eye="owm_api_key">Show</button></div>
+        <label class="f" for="owm_city">Home city</label>
+        <input id="owm_city" data-k type="text" placeholder="Chennai,IN">
+        <label class="f" for="timezone">Time zone</label>
+        <input id="timezone" data-k type="text" placeholder="Asia/Kolkata">
+      </div>
+    </details>
+
+    <details class="group">
+      <summary>Identity &amp; security</summary>
+      <div>
+        <label class="f" for="robot_name">Robot name</label>
+        <input id="robot_name" data-k type="text">
+        <label class="f" for="robot_name_ta">Robot name in Tamil</label>
+        <input id="robot_name_ta" data-k type="text">
+        <label class="f" for="maker">Built by</label>
+        <input id="maker" data-k type="text">
+        <label class="f" for="device_token">Device token (= SERVER_TOKEN on the robot, letters and digits)</label>
+        <div class="pw"><input id="device_token" data-k type="text" autocomplete="off" placeholder="empty = no check"><button class="small" onclick="genToken()">New</button></div>
+        <label class="f" for="port">Port</label>
+        <input id="port" data-k type="number" min="1024" max="65535">
+      </div>
+    </details>
+  </div>
+
+  <!-- log -->
+  <div class="card phone-only">
+    <details id="logBox">
+      <summary style="cursor:pointer;font-weight:600">Activity log</summary>
+      <div class="log" id="log" style="margin-top:10px"></div>
+      <div class="row" style="margin-top:8px"><button class="small" onclick="copy($('log').innerText)">Copy log</button></div>
+    </details>
+  </div>
+
+  <div class="card phone-only">
+    <div class="row" style="justify-content:space-between">
+      <span class="note" style="margin:0">Keep the phone charging and on the same Wi-Fi as the robot.</span>
+      <button class="small danger" onclick="if(confirm('Stop the Link X server?')) LinkXApp.stopServer()">Stop server</button>
+    </div>
+  </div>
+</div>
+
+<div class="savebar" id="savebar"><div class="wrap"><span>Unsaved changes</span><button onclick="loadSettings()">Undo</button><button class="primary" onclick="save()">Save</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  window.$ = $;
+  const app = window.LinkXApp || null;
+  const local = ["127.0.0.1", "localhost"].includes(location.hostname);
+  if (!local) document.body.classList.add("remote");
+  let status = {}, settings = {}, models = {}, dirty = false;
+
+  function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 2200); }
+  window.copy = t => { navigator.clipboard ? navigator.clipboard.writeText(t).then(() => toast("Copied"), () => fallbackCopy(t)) : fallbackCopy(t); };
+  function fallbackCopy(t) { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); toast("Copied"); } catch {} a.remove(); }
+  window.ext = url => app ? app.openExternal(url) : window.open(url, "_blank");
+  window.shareCfg = () => app ? app.share($("cfg").textContent) : copy($("cfg").textContent);
+  window.genToken = () => { const c = "abcdefghjkmnpqrstuvwxyz23456789"; let t = ""; const r = crypto.getRandomValues(new Uint8Array(16)); r.forEach(b => t += c[b % c.length]); $("device_token").value = t; markDirty(); };
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const mb = b => (b / 1048576).toFixed(0) + " MB";
+
+  // ---------------------------------------------------------------- settings form
+  const fields = [...document.querySelectorAll("[data-k]")];
+  function fill() {
+    for (const el of fields) {
+      const v = settings[el.id];
+      if (v === undefined) continue;
+      if (el.type === "checkbox") el.checked = !!v;
+      else el.value = (typeof v === "number" && el.tagName === "SELECT") ? String(v) : v;
+      if (!local && ["password"].includes(el.type)) el.placeholder = v === "set" ? "set (hidden)" : "not set";
+      if (!local) el.disabled = true;
+    }
+    updateDeps();
+  }
+  function updateDeps() {
+    document.querySelectorAll("[data-show]").forEach(el => {
+      const [k, v] = el.dataset.show.split("=");
+      el.hidden = $(k).value !== v;
+    });
+    $("tts_speed_v").textContent = Number($("tts_speed").value).toFixed(2) + "×";
+    $("tts_pitch_v").textContent = Number($("tts_pitch").value).toFixed(2) + "×";
+    const size = $("whisper_model").value, m = models["whisper-" + size];
+    $("sttHint").innerHTML = m && m.state === "ready" ? "Model downloaded." :
+      `Download <b>Whisper ${size}</b> under Offline models first.`;
+  }
+  function markDirty() { dirty = true; $("savebar").classList.add("show"); updateDeps(); }
+  fields.forEach(el => el.addEventListener(el.type === "range" ? "input" : "change", markDirty));
+  fields.filter(el => el.type === "text" || el.type === "password" || el.type === "number").forEach(el => el.addEventListener("input", markDirty));
+  document.querySelectorAll("[data-eye]").forEach(b => b.onclick = () => {
+    const i = $(b.dataset.eye); i.type = i.type === "password" ? "text" : "password"; b.textContent = i.type === "password" ? "Show" : "Hide";
+  });
+
+  window.loadSettings = async () => {
+    settings = await (await fetch("/api/settings", { cache: "no-store" })).json();
+    fill(); dirty = false; $("savebar").classList.remove("show"); renderCfg();
+  };
+  window.save = async () => {
+    const out = {};
+    for (const el of fields) out[el.id] = el.type === "checkbox" ? el.checked : el.value;
+    const tok = out.device_token.trim();
+    if (tok && !/^[A-Za-z0-9]+$/.test(tok)) { toast("Token: letters and digits only"); return; }
+    const r = await fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(out) });
+    if (!r.ok) { toast("Could not save"); return; }
+    const j = await r.json();
+    await loadSettings();
+    toast(j.changed.length ? "Saved" : "Nothing changed");
+    if (j.changed.includes("port")) setTimeout(() => location.href = `http://127.0.0.1:${settings.port}/app`, 1500);
+    setTimeout(refresh, 800);
+  };
+
+  // ---------------------------------------------------------------- robot config snippet
+  window.ctlUrl = () => status.profile === "schlrobo" ? "/robot" : "/control";
+  function renderCfg() {
+    const ip = status.ip || "PHONE_IP";
+    const tok = settings.device_token === "set" ? "YOUR_TOKEN" : (settings.device_token || "");
+    $("cfg").textContent =
+`// "" = find this phone by mDNS, or "${ip}"
+#define SERVER_HOST   ""
+#define SERVER_PORT   ${settings.port || 8000}
+#define SERVER_TOKEN  "${tok}"
+#define WAKE_STREAM   1`;
+    $("ipHint").textContent = `"${ip}"`;
+  }
+
+  // ---------------------------------------------------------------- status + checklist
+  function chip(text, ok) { return `<span class="chip ${ok === true ? "ok" : ok === false ? "bad" : ""}">${esc(text)}</span>`; }
+  function step(ok, title, sub, btn) {
+    return `<li><div class="tick ${ok ? "ok" : ""}">✓</div><div class="txt"><b>${title}</b><span>${sub}</span></div>${ok ? "" : (btn || "")}</li>`;
+  }
+  function render() {
+    const s = status, up = s.status === "ok";
+    $("dot").classList.toggle("on", up);
+    $("addr").textContent = up ? `${s.ip}:${s.port}` : "server not reachable";
+    const n = (s.devices || []).length;
+    $("robots").textContent = !up ? "Open the app to start the server" : n ? `Connected: ${s.devices.join(", ")}` : "Waiting for the robot to connect…";
+    if (s.profile === "schlrobo") {
+      $("title").textContent = s.robot_name || "Schl Robo";
+      document.title = $("title").textContent;
+      document.querySelectorAll(".ctl-link").forEach(a => a.href = "/robot");
+    }
+    if (s.boards !== undefined) $("classBtn").textContent = s.boards ? `Class · ${s.boards} GBro board${s.boards > 1 ? "s" : ""}` : "Class (GBro boards)";
+    if (s.app_version) $("ver").textContent = "v" + s.app_version + (s.phone ? " · " + s.phone : "");
+    const llmOk = s.llm && !String(s.llm).startsWith("disabled");
+    const sttOk = s.whisper && !String(s.whisper).startsWith("off");
+    const wakeOk = s.wake_word && !String(s.wake_word).startsWith("off");
+    const ta = (s.voices || []).includes("ta");
+    let chips = chip(llmOk ? "AI: " + s.llm : "AI not set up", llmOk) + chip(sttOk ? "Ears: " + s.whisper : "Speech-to-text off", sttOk) +
+      chip(wakeOk ? "Wake word on phone" : "Wake word: robot VAD", wakeOk ? true : null) +
+      chip("Voices: " + ((s.voices || []).join(", ") || "none"), (s.voices || []).length ? true : false);
+    if (s.battery >= 0 && s.battery !== undefined) chips += chip(`Battery ${s.battery}%${s.charging ? " ⚡" : ""}`, s.charging ? true : s.battery < 30 ? false : null);
+    $("chips").innerHTML = chips;
+
+    const m = models, size = settings.whisper_model || "base";
+    const wantPhoneStt = (settings.stt_engine || "phone") === "phone";
+    const unrestricted = app ? app.batteryUnrestricted() : s.battery_unrestricted;
+    $("steps").innerHTML =
+      step(llmOk, "Add an AI key", llmOk ? s.llm : "Gemini or OpenAI key, under Settings → AI brain",
+           `<button class="small" onclick="openGroup(0)">Add</button>`) +
+      step(sttOk, "Speech-to-text ready", sttOk ? s.whisper : esc(String(s.whisper || "").replace(/^off: /, "")),
+           wantPhoneStt ? `<button class="small" onclick="dl('whisper-${size}')">Get</button>` : `<button class="small" onclick="openGroup(1)">Fix</button>`) +
+      step(wakeOk, "Wake word on the phone", wakeOk ? "Say “Link X” or “Robot”" : esc(String(s.wake_word || "").replace(/^off: /, "")),
+           `<button class="small" onclick="dl('vosk-en')">Get</button>`) +
+      step(ta, "Tamil voice", ta ? "Installed" : "Install Tamil in the phone's text-to-speech settings",
+           app ? `<button class="small" onclick="LinkXApp.openTtsSettings()">Open</button>` : "") +
+      step(!!unrestricted, "Allow running in background", unrestricted ? "Battery: unrestricted" :
+           "So the phone doesn't stop the server (OnePlus: Battery → Unrestricted)",
+           app ? `<button class="small" onclick="LinkXApp.askBatteryUnrestricted()">Allow</button>` : "") +
+      step(n > 0, "Robot connected", n ? s.devices.join(", ") : (s.profile === "schlrobo"
+        ? "Switch the robot on. New robot? Robot → Settings sets its Wi-Fi" : "Flash the robot with the settings below and switch it on"));
+    renderCfg();
+  }
+  window.openGroup = i => { const g = document.querySelectorAll("details.group")[i]; g.open = true; g.scrollIntoView({ behavior: "smooth", block: "start" }); };
+
+  // ---------------------------------------------------------------- models
+  window.dl = async name => {
+    const r = await fetch("/api/models/download", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) });
+    toast(r.ok ? "Downloading…" : "Could not start the download");
+    refreshModels();
+  };
+  function renderModels() {
+    $("models").innerHTML = Object.entries(models).map(([k, m]) => {
+      const st = m.state;
+      let right = "", extra = "";
+      if (st === "ready") right = `<span class="chip ok">Ready</span>`;
+      else if (st === "downloading") {
+        const pct = m.total ? Math.min(100, Math.round(m.done / m.total * 100)) : 0;
+        right = `<span class="chip">${pct}%</span>`;
+        extra = `<div class="bar"><i style="width:${pct}%"></i></div><span>${mb(m.done || 0)} of ~${mb(m.total || 0)}</span>`;
+      } else {
+        right = `<button class="small" onclick="dl('${k}')">${st.startsWith("error") ? "Retry" : "Download"}</button>`;
+        if (st.startsWith("error")) extra = `<span class="warn">${esc(st)}</span>`;
+      }
+      return `<div class="model"><div class="txt"><b>${esc(m.title)}</b><span>${esc(m.about)} · ~${m.mb} MB</span>${extra}</div>${right}</div>`;
+    }).join("");
+  }
+  async function refreshModels() {
+    try { models = await (await fetch("/api/models", { cache: "no-store" })).json(); renderModels(); updateDeps(); } catch {}
+  }
+
+  // ---------------------------------------------------------------- log
+  async function refreshLog() {
+    if (!$("logBox").open || !local) return;
+    try {
+      const j = await (await fetch("/api/log", { cache: "no-store" })).json();
+      const box = $("log"), atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 20;
+      box.innerHTML = j.lines.map(l => { const lv = (l.split(" ")[1] || ""); return `<div class="${lv}">${esc(l)}</div>`; }).join("");
+      if (atEnd) box.scrollTop = box.scrollHeight;
+    } catch {}
+  }
+  $("logBox").addEventListener("toggle", refreshLog);
+
+  async function refresh() {
+    try { status = await (await fetch("/api/status", { cache: "no-store" })).json(); } catch { status = {}; }
+    render();
+  }
+
+  (async () => {
+    await refresh();
+    await loadSettings();
+    await refreshModels();
+    render();
+    setInterval(refresh, 3000);
+    setInterval(() => { if (Object.values(models).some(m => m.state === "downloading")) refreshModels(); else refreshModels(); }, 2000);
+    setInterval(refreshLog, 2000);
+  })();
+})();
+</script>
+</body>
+</html>

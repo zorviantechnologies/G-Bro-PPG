@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>G-Bro PPG</title>
+<meta name="theme-color" content="#0d1117">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="G-Bro PPG">
+  <meta name="description" content="Build. Code. Play. Visual Block Coding, G-Script, Games & Hardware Control for G-Bro S3">
+
+<style>
+  :root { --bg:#0d1117; --panel:#161b24; --panel2:#1e2531; --line:#2a3240; --text:#eef2f8; --muted:#8d99ab;
+          --accent:#ffb020; --ink:#1a1100; --ok:#36d68a; --err:#ff5d5d; --blue:#3d8bff; --pur:#a26bff; --pink:#ff5fa8; --cyan:#22d3ee;
+          --r:#ff4d4d; --g:#38e07b; --b:#4d8dff; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; }
+  body { background:var(--bg); color:var(--text); font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Tamil",sans-serif; overflow-x:hidden; }
+  .wrap { max-width:760px; margin:0 auto; padding:0 16px; }
+  header { position:sticky; top:0; z-index:20; background:color-mix(in srgb,var(--bg) 90%,transparent); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+  .bar { display:flex; align-items:center; gap:10px; height:56px; }
+  .bar h1 { font-size:18px; margin:0; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bar h1 b { color:var(--accent); }
+  #back { display:none; width:40px; height:40px; min-height:0; padding:0; border-radius:12px; font-size:22px; }
+  .chip { display:flex; align-items:center; gap:7px; background:var(--panel2); border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:13px; max-width:48vw; cursor:pointer; }
+  .chip span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--err); flex:none; box-shadow:0 0 0 3px color-mix(in srgb,var(--err) 25%,transparent); }
+  .dot.on { background:var(--ok); box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent); }
+  .scr { display:none; padding-bottom:40px; } .scr.on { display:block; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px; margin:12px 0; }
+  .card h2 { font-size:12px; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); margin:0 0 10px; display:flex; gap:8px; align-items:center; }
+  .card h2 .grow { flex:1; }
+  .mut { color:var(--muted); font-size:13px; }
+  button, select, input, textarea { font:inherit; color:var(--text); }
+  button { background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:9px 13px; min-height:44px; cursor:pointer; touch-action:manipulation; }
+  button:active { transform:scale(.97); }
+  button.pri { background:var(--accent); color:var(--ink); border-color:var(--accent); font-weight:700; }
+  button.ok { background:var(--ok); color:#002412; border-color:var(--ok); font-weight:700; }
+  button.bad { background:color-mix(in srgb,var(--err) 18%,var(--panel2)); border-color:color-mix(in srgb,var(--err) 40%,var(--line)); }
+  button:disabled { opacity:.45; }
+  input, select, textarea { background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; width:100%; min-height:44px; }
+  textarea { resize:vertical; }
+  label.f { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; } .row > * { flex:1; min-width:0; } .row > .nf { flex:none; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+  .g3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(120px); background:#000c; color:#fff; padding:10px 16px; border-radius:12px; z-index:99; transition:.25s; max-width:92vw; text-align:center; }
+  .toast.on { transform:translateX(-50%) translateY(0); }
+  /* home */
+  .hero { margin:14px 0 6px; padding:18px; border-radius:20px; background:radial-gradient(120% 140% at 0% 0%, #3a2a05 0%, #161b24 55%); border:1px solid #3b3220; display:flex; gap:14px; align-items:center; }
+  .hero .logo { width:58px; height:58px; border-radius:16px; background:var(--accent); color:var(--ink); display:grid; place-items:center; font-weight:900; font-size:22px; flex:none; }
+  .hero h2 { margin:0; font-size:20px; } .hero p { margin:2px 0 0; color:var(--muted); font-size:13px; }
+  .sect { font-size:12px; text-transform:uppercase; letter-spacing:.9px; color:var(--muted); margin:18px 2px 8px; }
+  .tile { text-align:left; display:flex; flex-direction:column; gap:4px; padding:14px; min-height:96px; border-radius:16px; background:var(--panel); border:1px solid var(--line); position:relative; overflow:hidden; }
+  .tile .ic { font-size:26px; line-height:1; }
+  .tile b { font-size:15px; } .tile small { color:var(--muted); font-size:12px; line-height:1.3; }
+  .tile::after { content:""; position:absolute; right:-24px; top:-24px; width:70px; height:70px; border-radius:50%; background:var(--c,#ffb020); opacity:.14; }
+  /* connect */
+  .steps { counter-reset:s; margin:0; padding:0; list-style:none; }
+  .steps li { counter-increment:s; position:relative; padding:4px 0 10px 38px; }
+  .steps li::before { content:counter(s); position:absolute; left:0; top:2px; width:26px; height:26px; border-radius:50%; background:var(--panel2); border:1px solid var(--line); display:grid; place-items:center; font-size:13px; font-weight:700; }
+  .board { display:flex; gap:10px; align-items:center; padding:10px; border-radius:12px; background:var(--panel2); margin:6px 0; }
+  .board .grow { flex:1; min-width:0; }
+  /* lights */
+  .led { width:100%; aspect-ratio:1; border-radius:50%; border:3px solid #2b3240; background:#111; transition:background .08s, box-shadow .08s; }
+  .lamp { display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .lamp .led { max-width:96px; }
+  input[type=range] { padding:0; min-height:32px; accent-color:var(--accent); background:transparent; border:0; }
+  .sw { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; }
+  .sw input { width:auto; min-height:0; transform:scale(1.4); accent-color:var(--accent); }
+  .swatches { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; }
+  .swatches button { aspect-ratio:1; min-height:0; padding:0; border-radius:12px; border:2px solid #0004; }
+  /* LED matrix screen */
+  .matrix { width:100%; border-radius:14px; background:#050505; border:1px solid #222; display:block; }
+  /* piano */
+  .piano { display:flex; gap:4px; height:150px; }
+  .piano button { flex:1; min-width:0; padding:0 0 8px; display:flex; align-items:flex-end; justify-content:center; background:#f4f4f4; color:#222; border-radius:0 0 10px 10px; font-weight:700; font-size:12px; }
+  .piano button.sharp { background:#222; color:#ddd; }
+  /* sensors */
+  canvas.graph { width:100%; height:160px; display:block; background:var(--panel2); border-radius:12px; }
+  .big { font-size:40px; font-weight:800; line-height:1; }
+  .pad { border-radius:16px; padding:14px 8px; text-align:center; background:var(--panel2); border:2px solid var(--line); transition:.1s; }
+  .cname { font-size:11px; font-weight:600; opacity:.75; display:block; }
+  .pad.on { background:color-mix(in srgb,var(--accent) 30%,var(--panel2)); border-color:var(--accent); }
+  .meter { height:8px; border-radius:6px; background:#0005; overflow:hidden; margin-top:8px; } .meter i { display:block; height:100%; background:var(--accent); width:0; }
+  /* code */
+  .editor { position:relative; display:flex; border:1px solid var(--line); border-radius:14px; background:#0a0e14; overflow:hidden; }
+  .editor .ln { padding:12px 6px 12px 10px; color:#4b5668; text-align:right; font:13px/1.55 ui-monospace,Menlo,Consolas,monospace; user-select:none; white-space:pre; min-width:34px; }
+  .editor textarea { border:0; border-radius:0; background:transparent; font:13px/1.55 ui-monospace,Menlo,Consolas,monospace; padding:12px 10px; min-height:340px; white-space:pre; overflow-x:auto; tab-size:2; color:#e6edf3; }
+  .editor textarea:focus { outline:none; }
+  .err { color:var(--err); font-size:13px; white-space:pre-wrap; }
+  .console { font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace; background:#0a0e14; border:1px solid var(--line); border-radius:12px; padding:10px; height:170px; overflow:auto; white-space:pre-wrap; word-break:break-word; }
+  .console .e { color:var(--err); } .console .s { color:var(--ok); } .console .m { color:var(--muted); } .console .a { color:var(--cyan); }
+  .runbar { position:sticky; bottom:0; display:flex; gap:8px; padding:10px 0; background:linear-gradient(transparent,var(--bg) 30%); z-index:5; }
+  .runbar button { flex:1; }
+  /* blocks */
+  #blocklyArea { height:calc(100vh - 210px); min-height:380px; border-radius:14px; overflow:hidden; border:1px solid var(--line); }
+  .blocklyToolboxDiv { background:#141a24 !important; }
+  /* chat */
+  .msgs { display:flex; flex-direction:column; gap:10px; min-height:200px; }
+  .msg { max-width:88%; padding:10px 13px; border-radius:16px; white-space:pre-wrap; word-break:break-word; }
+  .msg.u { align-self:flex-end; background:var(--accent); color:var(--ink); border-bottom-right-radius:6px; }
+  .msg.b { align-self:flex-start; background:var(--panel); border:1px solid var(--line); border-bottom-left-radius:6px; }
+  .msg pre { background:#0a0e14; color:#e6edf3; padding:8px; border-radius:8px; overflow:auto; font-size:12px; margin:6px 0; white-space:pre; }
+  .msg .acts { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; } .msg .acts button { min-height:34px; padding:5px 10px; font-size:13px; }
+  .composer { position:sticky; bottom:0; display:flex; gap:8px; padding:10px 0 12px; background:linear-gradient(transparent,var(--bg) 25%); }
+  .composer textarea { min-height:48px; max-height:140px; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; } .chips button { min-height:34px; padding:5px 11px; font-size:13px; border-radius:999px; }
+  /* games */
+  #gameCanvas { width:100%; display:block; border-radius:16px; background:#0a1020; touch-action:none; }
+  .gpads { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+  .gpads button { min-height:64px; font-size:18px; font-weight:800; }
+  /* camera */
+  .camwrap { position:relative; border-radius:16px; overflow:hidden; background:#000; aspect-ratio:3/4; max-height:60vh; margin:auto; }
+  .camwrap video { width:100%; height:100%; object-fit:cover; display:block; }
+  .camwrap .aim { position:absolute; left:50%; top:50%; width:22%; aspect-ratio:1; transform:translate(-50%,-50%); border:3px solid #fff; border-radius:16px; box-shadow:0 0 0 2000px #0005; }
+  .swatch { width:64px; height:64px; border-radius:16px; border:2px solid #fff3; flex:none; }
+  .tbl { width:100%; border-collapse:collapse; font-size:14px; } .tbl td { padding:6px 4px; border-bottom:1px solid var(--line); }
+  .kbd { font:12px ui-monospace,monospace; background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:1px 6px; }
+  .prog { display:flex; align-items:center; gap:10px; padding:10px; border-radius:12px; background:var(--panel2); margin:6px 0; }
+  .prog .grow { flex:1; min-width:0; } .prog b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .progress { height:10px; border-radius:6px; background:#0005; overflow:hidden; } .progress i { display:block; height:100%; width:0; background:var(--ok); transition:width .2s; }
+  .hidden { display:none !important; }
+
+  /* App Switcher & PWA Banner */
+  .apps-btn { background:var(--panel2); border:1px solid var(--line); border-radius:12px; width:40px; height:40px; padding:0; display:grid; place-items:center; font-size:18px; cursor:pointer; flex:none; }
+  .pwa-btn { display:none; align-items:center; gap:5px; background:var(--accent); color:var(--ink); border:none; border-radius:999px; padding:6px 12px; font-size:12px; font-weight:700; cursor:pointer; flex:none; }
+  .apps-menu { position:fixed; top:62px; right:16px; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:8px; box-shadow:0 12px 32px #000a; z-index:90; display:none; flex-direction:column; gap:4px; min-width:210px; }
+  .apps-menu.open { display:flex; animation:popIn .18s ease-out; }
+  @keyframes popIn { from { opacity:0; transform:translateY(-8px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+  .apps-menu a { display:flex; align-items:center; gap:10px; padding:10px 12px; color:var(--text); text-decoration:none; border-radius:10px; font-size:14px; font-weight:600; }
+  .apps-menu a:hover, .apps-menu a.active { background:var(--panel2); color:var(--accent); }
+  .apps-menu .divider { height:1px; background:var(--line); margin:4px 0; }
+  .pwa-banner { background:linear-gradient(90deg, #3a2a05 0%, #1e2531 100%); border:1px solid #ffb02044; border-radius:14px; padding:12px 14px; margin:10px 0; display:none; align-items:center; justify-content:space-between; gap:10px; font-size:13px; }
+  .pwa-banner.visible { display:flex; }
+
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <button id="back" onclick="App.back()" aria-label="Back">‹</button>
+  <h1 id="title"><b>G-Bro</b> PPG</h1>
+  <button id="pwaInstallBtn" onclick="installPWA()" class="pwa-btn" title="Install App"><span>⬇️</span>Install</button>
+  <div class="chip" id="chip" onclick="App.go('connect')"><i class="dot" id="dot"></i><span id="chipText">No board</span></div>
+  <button class="apps-btn" id="appsMenuBtn" onclick="toggleAppsMenu()" aria-label="App Switcher" title="Switch App Module">☷</button>
+</div>
+<div class="apps-menu" id="appsMenu">
+  <a href="/#home" class="active" onclick="toggleAppsMenu(); App.go('home'); return false;"><span>🌟</span> <b>G-Bro PPG</b> (Dashboard)</a>
+  <a href="/robot" target="_self"><span>🤖</span> <b>Robot Control</b></a>
+  <a href="/control" target="_self"><span>🦾</span> <b>Link X Control</b></a>
+  <a href="/class" target="_self"><span>🏫</span> <b>GBro Class</b></a>
+  <div class="divider"></div>
+  <a href="/voice" target="_self"><span>🎙️</span> <b>Voice Assistant</b></a>
+  <a href="/app.html" target="_self"><span>⚙️</span> <b>Server Settings</b></a>
+</div>
+<script>
+  function toggleAppsMenu() {
+    const m = document.getElementById('appsMenu');
+    if (m) m.classList.toggle('open');
+  }
+  document.addEventListener('click', e => {
+    const m = document.getElementById('appsMenu');
+    const b = document.getElementById('appsMenuBtn');
+    if (m && m.classList.contains('open') && !m.contains(e.target) && e.target !== b) {
+      m.classList.remove('open');
+    }
+  });
+</script></header>
+
+<main class="wrap">
+
+<!-- ===================================================== HOME -->
+<section class="scr on" id="s-home">
+      <div class="pwa-banner" id="pwaInstallBanner">
+      <div><b>Install G-Bro PPG</b><div class="mut">Fast offline access on your phone or desktop</div></div>
+      <button class="pri" onclick="installPWA()" style="padding:6px 14px; min-height:36px; font-size:13px;">Install</button>
+    </div>
+    <div class="hero"><div class="logo">G</div><div><h2>Build. Code. Play.</h2><p>Program your GBro S3 board over Wi-Fi with blocks, code or AI.</p></div></div>
+  <div class="card hidden" id="homeConnect"><div class="row"><div><b>Connect your board first</b><div class="mut">Join your board's Wi-Fi GPPG-XXXX.</div></div><button class="pri nf" onclick="App.go('connect')">Connect</button></div></div>
+
+  <div class="sect">Code it</div>
+  <div class="grid">
+    <button class="tile" style="--c:#ffb020" onclick="App.go('blocks')"><span class="ic">🧩</span><b>Block coding</b><small>Drag blocks, tap Run</small></button>
+    <button class="tile" style="--c:#3d8bff" onclick="App.go('code')"><span class="ic">⌨️</span><b>Code</b><small>Type G-Script</small></button>
+    <button class="tile" style="--c:#a26bff" onclick="App.go('ai')"><span class="ic">✨</span><b>AI prompt</b><small>Say it, AI codes it</small></button>
+    <button class="tile" style="--c:#22d3ee" onclick="App.go('programs')"><span class="ic">📁</span><b>My programs</b><small>Saved on this phone</small></button>
+  </div>
+
+  <div class="sect">Control the board</div>
+  <div class="grid">
+    <button class="tile" style="--c:#ff4d4d" onclick="App.go('led1')"><span class="ic">💡</span><b>LED screen</b><small>One light from your phone</small></button>
+    <button class="tile" style="--c:#38e07b" onclick="App.go('led3')"><span class="ic">🚦</span><b>Three LED screen</b><small>Lights 10 · 11 · 12, colours</small></button>
+    <button class="tile" style="--c:#ffb020" onclick="App.go('buzzer')"><span class="ic">🔔</span><b>Buzzer</b><small>On/off, piano, tunes</small></button>
+    <button class="tile" style="--c:#22d3ee" onclick="App.go('sensors')"><span class="ic">📈</span><b>Sensor interface</b><small>Light sensor, touch, pins</small></button>
+    <button class="tile" style="--c:#a26bff" onclick="App.go('i2c')"><span class="ic">🔌</span><b>I2C working</b><small>Scan, read, OLED</small></button>
+    <button class="tile" style="--c:#ff5fa8" onclick="App.go('m2m')"><span class="ic">📡</span><b>M2M</b><small>Board to board</small></button>
+  </div>
+
+  <div class="sect">AI, games and camera</div>
+  <div class="grid">
+    <button class="tile" style="--c:#a26bff" onclick="App.go('aiface')"><span class="ic">🤖</span><b>AI interface</b><small>Board asks, AI answers</small></button>
+    <button class="tile" style="--c:#36d68a" onclick="App.go('chat')"><span class="ic">💬</span><b>API interface</b><small>ChatGPT / Gemini chat</small></button>
+    <button class="tile" style="--c:#ffb020" onclick="App.go('games')"><span class="ic">🎮</span><b>Gaming portal</b><small>Play with the touch pads</small></button>
+    <button class="tile" style="--c:#ff4d4d" onclick="App.go('camera')"><span class="ic">📷</span><b>Webcam colour</b><small>Camera sees colours</small></button>
+  </div>
+
+  <div class="sect">Board</div>
+  <div class="grid">
+    <button class="tile" style="--c:#8d99ab" onclick="App.go('connect')"><span class="ic">📶</span><b>Connect</b><small>Wi-Fi link to the board</small></button>
+    <button class="tile" style="--c:#8d99ab" onclick="App.go('settings')"><span class="ic">⚙️</span><b>Settings</b><small>Board, AI keys, update</small></button>
+  </div>
+  <p class="mut" style="text-align:center;margin-top:22px">G-Bro PPG <span id="ver"></span> · Link X Team at Link X Lab</p>
+</section>
+
+<!-- ===================================================== CONNECT -->
+<section class="scr" id="s-connect">
+  <div class="card"><h2>Connected boards</h2><div id="boardList"><div class="mut">No board yet.</div></div></div>
+  <div class="card">
+    <h2>Join your board's Wi-Fi</h2>
+    <ol class="steps">
+      <li>Power the board. It makes its own Wi-Fi called <b>GPPG-XXXX</b> (XXXX is on the board label, or in the Serial Monitor).</li>
+      <li>Type the 4 letters, or leave empty to pick from a list. Password is <span class="kbd">gppg1234</span> unless your teacher changed it.</li>
+      <li>Tap <b>Join</b> and choose your board. The board finds the app by itself in a few seconds.</li>
+    </ol>
+    <div class="row"><div><label class="f">Board code (XXXX)</label><input id="cCode" maxlength="4" placeholder="e.g. A1B2" autocapitalize="characters"></div>
+      <div><label class="f">Password</label><input id="cPass" placeholder="gppg1234"></div></div>
+    <div class="row" style="margin-top:10px"><button class="pri" onclick="App.join()">Join board Wi-Fi</button><button class="nf" onclick="App.wifi('release')">Leave</button></div>
+    <p class="mut" id="wifiState"></p>
+    <p class="mut">Older phone (Android 8/9)? Tap <a href="#" onclick="App.wifi('settings');return false" style="color:var(--accent)">Wi-Fi settings</a>, join GPPG-XXXX there, then come back.</p>
+  </div>
+  <div class="card">
+    <h2>School Wi-Fi (board and phone on the same router)</h2>
+    <p class="mut">Set the school Wi-Fi in Settings → Board first. Then enter the board address.</p>
+    <div class="row"><input id="cHost" placeholder="gppg-a1b2.local or 192.168.1.50"><button class="nf" onclick="App.linkHost()">Link</button></div>
+  </div>
+</section>
+
+<!-- ===================================================== BLOCKS -->
+<section class="scr" id="s-blocks">
+  <div class="row" style="margin:10px 0"><input id="bName" placeholder="Program name" value="My blocks"><button class="nf" onclick="Blocks.save()">Save</button><button class="nf" onclick="Blocks.showCode()">&lt;/&gt;</button></div>
+  <div id="blocklyArea"></div>
+  <div class="err" id="bErr"></div>
+  <div class="runbar"><button class="ok" onclick="Blocks.run()">▶ Run</button><button class="bad" onclick="App.stop()">■ Stop</button><button onclick="App.go('run')">Console</button></div>
+</section>
+
+<!-- ===================================================== CODE -->
+<section class="scr" id="s-code">
+  <div class="row" style="margin:10px 0"><input id="pName" placeholder="Program name" value="My program">
+    <select id="examples" class="nf" style="width:auto" onchange="Code.example(this.value);this.value=''"><option value="">Examples…</option></select>
+    <button class="nf" onclick="Code.save()">Save</button></div>
+  <div class="editor"><div class="ln" id="lines">1</div><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div>
+  <div class="err" id="cErr"></div>
+  <details class="card"><summary><b>Blocks you can use</b></summary><pre id="ref" style="white-space:pre-wrap;font-size:12px;margin:10px 0 0"></pre></details>
+  <div class="runbar"><button class="ok" onclick="Code.run()">▶ Run</button><button class="bad" onclick="App.stop()">■ Stop</button><button onclick="Code.check()">✓ Check</button><button onclick="App.go('run')">Console</button></div>
+</section>
+
+<!-- ===================================================== RUN / CONSOLE + LED SCREEN -->
+<section class="scr" id="s-run">
+  <div class="card"><h2><span class="grow">Phone LED screen</span><span id="runState" class="mut"></span></h2><canvas class="matrix" id="matrix" width="640" height="200"></canvas>
+    <div class="row" style="margin-top:8px"><div class="mut" id="score"></div></div></div>
+  <div class="card"><h2>Touch the pads from here</h2><div class="g3"><button onpointerdown="App.vtouch(1,1)" onpointerup="App.vtouch(1,0)">Pad 1</button><button onpointerdown="App.vtouch(2,1)" onpointerup="App.vtouch(2,0)">Pad 2</button><button onpointerdown="App.vtouch(3,1)" onpointerup="App.vtouch(3,0)">Pad 3</button></div>
+    <div class="row" style="margin-top:8px"><input id="msgName" placeholder='message name, e.g. go'><input id="msgVal" placeholder="value"><button class="nf" onclick="App.sendMsg()">Send</button></div></div>
+  <div class="card"><h2><span class="grow">Console</span><button class="nf" style="min-height:30px;padding:2px 10px" onclick="App.clearConsole()">Clear</button></h2><div class="console" id="console"></div></div>
+  <div class="runbar"><button class="ok" onclick="App.runSaved()">▶ Run again</button><button class="bad" onclick="App.stop()">■ Stop</button></div>
+</section>
+
+<!-- ===================================================== AI CODER -->
+<section class="scr" id="s-ai">
+  <div class="card"><b>Tell the AI what the board should do.</b><div class="mut">It writes the program, checks it, and puts it on your board.</div>
+    <div class="chips" id="aiIdeas"></div></div>
+  <div class="msgs" id="aiMsgs"></div>
+  <div class="composer"><textarea id="aiIn" rows="1" placeholder="e.g. When I touch pad 1 play a song and flash rainbow"></textarea><button class="pri nf" onclick="AI.send()">Make</button></div>
+</section>
+
+<!-- ===================================================== LED 1 -->
+<section class="scr" id="s-led1">
+  <div class="card"><h2>Pick a light</h2><div class="g3"><button id="l1b1" class="pri" onclick="Led.pick(1)">Light 1 · IO10 <span class="cname" id="cn1">green</span></button><button id="l1b2" onclick="Led.pick(2)">Light 2 · IO11 <span class="cname" id="cn2">red</span></button><button id="l1b3" onclick="Led.pick(3)">Light 3 · IO12 <span class="cname" id="cn3">blue</span></button></div></div>
+  <div class="card" style="text-align:center">
+    <div class="led" id="oneLed" style="max-width:200px;margin:10px auto"></div>
+    <div class="row" style="margin:12px 0"><button class="ok" onclick="Led.one(100)">ON</button><button onclick="Led.one(0)">OFF</button><button onclick="Led.blink()">Blink</button></div>
+    <label class="f">Brightness <b id="oneVal">100</b>%</label><input type="range" id="oneLvl" min="0" max="100" value="100" oninput="Led.one(+this.value)">
+  </div>
+  <p class="mut">Tip: in Code use <span class="kbd">light(1, 100)</span> and <span class="kbd">light(1, 0)</span>.</p>
+</section>
+
+<!-- ===================================================== LED 3 -->
+<section class="scr" id="s-led3">
+  <div class="card"><h2>Three lights</h2>
+    <div class="g3"><div class="lamp"><div class="led" id="led1"></div><b>IO10 <span class="cname" id="cl1">green</span></b><input type="range" min="0" max="100" value="0" id="lv1" oninput="Led.three()"></div>
+      <div class="lamp"><div class="led" id="led2"></div><b>IO11 <span class="cname" id="cl2">red</span></b><input type="range" min="0" max="100" value="0" id="lv2" oninput="Led.three()"></div>
+      <div class="lamp"><div class="led" id="led3"></div><b>IO12 <span class="cname" id="cl3">blue</span></b><input type="range" min="0" max="100" value="0" id="lv3" oninput="Led.three()"></div></div>
+    <div class="row" style="margin-top:10px"><button onclick="Led.all(100)">All on</button><button onclick="Led.all(0)">All off</button></div></div>
+  <div class="card"><h2>Colour mixer (RGB LED)</h2><div class="swatches" id="swatches"></div>
+    <div class="row" style="margin-top:10px"><input type="color" id="pick" value="#ff8800" style="padding:2px;height:48px" oninput="Led.hex(this.value)"></div></div>
+  <div class="card"><h2>Effects</h2><div class="g3"><button onclick="Led.fx('rainbow')">🌈 Rainbow</button><button onclick="Led.fx('pulse')">💗 Pulse</button><button onclick="Led.fx('blink')">✨ Blink</button></div>
+    <label class="f">Speed</label><input type="range" id="fxMs" min="200" max="4000" value="1200">
+    <button style="width:100%;margin-top:8px" onclick="Led.traffic()">🚦 Traffic light demo</button></div>
+  <p class="mut">Colours wrong? Settings → Board → colour order and "lights on when LOW".</p>
+</section>
+
+<!-- ===================================================== BUZZER -->
+<section class="scr" id="s-buzzer">
+  <div class="card"><h2>Buzzer IO14</h2><div class="row"><button class="ok" onclick="Buzz.on(1)">ON</button><button onclick="Buzz.on(0)">OFF</button><button onclick="App.cmd({cmd:'tone',hz:2000,ms:100})">Beep</button></div>
+    <label class="f">Tone <b id="hzVal">440</b> Hz</label><input type="range" id="hz" min="100" max="4000" value="440" oninput="Buzz.slide()">
+    <label class="f">Volume (passive buzzer)</label><input type="range" id="vol" min="0" max="100" value="80" onchange="App.boardSet({volume:+this.value})"></div>
+  <div class="card"><h2>Piano</h2><div class="piano" id="piano"></div>
+    <div class="row" style="margin-top:8px"><button class="nf" onclick="Buzz.oct(-1)">Oct −</button><div class="mut" style="text-align:center" id="octVal">Octave 4</div><button class="nf" onclick="Buzz.oct(1)">Oct +</button><select id="scale" class="nf" style="width:auto" onchange="Buzz.keys()"><option value="w">C D E</option><option value="s">Sa Re Ga</option></select></div></div>
+  <div class="card"><h2>Tunes</h2><div class="g3" id="tunes"></div></div>
+</section>
+
+<!-- ===================================================== SENSORS -->
+<section class="scr" id="s-sensors">
+  <div class="card"><h2><span class="grow">Light sensor IO13</span><span class="mut" id="ldrRaw"></span></h2>
+    <div class="row"><div class="big nf" id="ldrVal">--</div><div class="mut" id="ldrWord">Waiting for the board…</div></div>
+    <canvas class="graph" id="ldrGraph" width="700" height="160" style="margin-top:10px"></canvas>
+    <div class="row" style="margin-top:8px"><button onclick="Sens.csv()">Share CSV</button><button onclick="Sens.reset()">Clear graph</button></div></div>
+  <div class="card"><h2><span class="grow">Touch pads</span><button class="nf" style="min-height:30px;padding:2px 10px" onclick="Touch.recal()">Recalibrate</button></h2>
+    <div class="g3"><div class="pad" id="tp1"><b>Pad 1</b><div class="mut" id="tr1">-</div><div class="meter"><i id="tm1"></i></div></div>
+      <div class="pad" id="tp2"><b>Pad 2</b><div class="mut" id="tr2">-</div><div class="meter"><i id="tm2"></i></div></div>
+      <div class="pad" id="tp3"><b>Pad 3</b><div class="mut" id="tr3">-</div><div class="meter"><i id="tm3"></i></div></div></div></div>
+  <div class="card"><h2>Touch pads not working?</h2>
+    <p class="mut" style="margin:0 0 8px">1. Don't touch any pad, tap <b>Recalibrate</b>. 2. Touch a pad and watch its number: it should change a lot. 3. Still nothing? Use <b>Find</b>: tap it, then hold that pad for 2 seconds.</p>
+    <div class="g3"><button onclick="Touch.find(1)">Find pad 1</button><button onclick="Touch.find(2)">Find pad 2</button><button onclick="Touch.find(3)">Find pad 3</button></div>
+    <div class="row" style="margin-top:8px"><div><div class="mut">Pads are on GPIO <b id="tfPins">1, 2, 3</b>.</div><div class="mut" id="tfOut"></div></div><button class="nf" onclick="Touch.scan()">Raw values</button></div>
+    <div class="row" style="margin-top:8px"><label class="mut nf">Sensitivity</label><input type="range" id="tSens" min="2" max="30" value="5" onchange="Touch.sens(+this.value)"><b class="nf" id="tSensV">5 %</b></div>
+    <pre class="console hidden" id="tScan" style="height:auto"></pre></div>
+  <div class="card"><h2>Header pins</h2>
+    <div class="row"><select id="pin"></select><select id="pinMode" class="nf" style="width:auto"><option value="read">Read</option><option value="pullup">Read (pull-up)</option><option value="high">Output HIGH</option><option value="low">Output LOW</option><option value="pwm">PWM</option></select></div>
+    <input type="range" id="pinPwm" min="0" max="100" value="50" class="hidden" oninput="Sens.pinGo()">
+    <div class="row" style="margin-top:8px"><button onclick="Sens.pinGo()">Go</button><div class="mut" id="pinOut"></div></div>
+    <p class="mut">Pins 3.3 V only. Never connect 5 V to a pin.</p></div>
+</section>
+
+<!-- ===================================================== I2C -->
+<section class="scr" id="s-i2c">
+  <div class="card"><h2><span class="grow">I2C devices</span><span class="mut" id="i2cPins"></span></h2><button class="pri" style="width:100%" onclick="I2C.scan()">Scan the I2C bus</button><table class="tbl" id="i2cList"></table></div>
+  <div class="card"><h2>OLED (SSD1306 0x3C)</h2><div class="row"><select id="oLine" class="nf" style="width:auto"><option>1</option><option>2</option><option>3</option><option>4</option></select><input id="oText" placeholder="Hello G-Bro"><button class="nf" onclick="I2C.oled()">Show</button></div>
+    <button style="width:100%;margin-top:8px" onclick="App.cmd({cmd:'oled_clear'})">Clear OLED</button></div>
+  <div class="card"><h2>Read / write a register</h2>
+    <div class="row"><div><label class="f">Address (hex)</label><input id="iAddr" value="68"></div><div><label class="f">Register (hex)</label><input id="iReg" value="75"></div><div><label class="f">Value / count</label><input id="iVal" value="1"></div></div>
+    <div class="row" style="margin-top:8px"><button onclick="I2C.read()">Read</button><button onclick="I2C.write()">Write</button></div><pre class="console" id="i2cOut" style="height:90px"></pre></div>
+  <p class="mut">SDA/SCL pins: Settings → Board → I2C pins.</p>
+</section>
+
+<!-- ===================================================== M2M -->
+<section class="scr" id="s-m2m">
+  <div class="card"><b>Boards talk to each other directly (ESP-NOW).</b><div class="mut">Boards with the same group number hear each other. They need the same Wi-Fi channel (Settings → Board).</div>
+    <div class="row" style="margin-top:10px"><div><label class="f">My group</label><input id="mGroup" type="number" min="0" max="99" value="1"></div><button class="nf" style="align-self:flex-end" onclick="App.boardSet({group:+mGroup.value})">Save</button></div></div>
+  <div class="card"><h2>Send to the group</h2><div class="row"><input id="mName" placeholder="name, e.g. hello" value="hello"><input id="mVal" placeholder="value" value="1"><button class="pri nf" onclick="M2M.send()">Send</button></div>
+    <div class="chips"><button onclick="M2M.quick('color','red')">color red</button><button onclick="M2M.quick('beep','1')">beep</button><button onclick="M2M.quick('go','1')">go</button><button onclick="M2M.quick('stop','1')">stop</button></div></div>
+  <div class="card"><h2><span class="grow">Messages</span><span class="mut" id="mCount"></span></h2><div class="console" id="mLog"></div></div>
+  <div class="card"><h2>Try it</h2><p class="mut">Put this program on two boards, then touch pad 1 on one board:</p><pre class="console" style="height:auto" id="mExample"></pre><button onclick="Code.load(App.EX('Board to board'),'Board to board')">Open in Code</button></div>
+</section>
+
+<!-- ===================================================== AI INTERFACE -->
+<section class="scr" id="s-aiface">
+  <div class="card"><b>The board can ask the AI.</b><div class="mut">In a program, <span class="kbd">ask("question")</span> sends the question to the AI through this phone, and gives back the answer. <span class="kbd">say(text)</span> speaks it on the phone.</div></div>
+  <div class="card"><h2>Ready-made AI programs</h2><div class="grid" id="aiProgs"></div></div>
+  <div class="card"><h2>Live: questions from the board</h2><div class="console" id="askLog"></div></div>
+  <div class="card"><h2>Ask from here (test)</h2><div class="row"><input id="askIn" placeholder="What is a resistor?"><button class="nf" onclick="AIF.test()">Ask</button></div><p class="mut" id="askOut"></p></div>
+</section>
+
+<!-- ===================================================== CHAT -->
+<section class="scr" id="s-chat">
+  <div class="card"><div class="row"><div class="mut">Your STEM tutor. Pick the AI:</div><select id="chatProv" class="nf" style="width:auto"></select><button class="nf" onclick="Chat.clear()">New</button></div><div class="mut" id="chatProblem"></div></div>
+  <div class="msgs" id="chatMsgs"></div>
+  <div class="composer"><textarea id="chatIn" rows="1" placeholder="Ask anything… e.g. How does an LDR work?"></textarea><button class="pri nf" onclick="Chat.send()">Send</button></div>
+</section>
+
+<!-- ===================================================== GAMES -->
+<section class="scr" id="s-games">
+  <div id="gameMenu">
+    <div class="card"><b>Play with your board's touch pads!</b><div class="mut">The board beeps and lights up as you play. No board? Use the buttons under the game.</div></div>
+    <div class="grid">
+      <button class="tile" style="--c:#ffb020" onclick="Games.start('flappy')"><span class="ic">🐤</span><b>Flappy G-Bro</b><small>Pad 1 = flap</small></button>
+      <button class="tile" style="--c:#36d68a" onclick="Games.start('dino')"><span class="ic">🦖</span><b>Dino Dash</b><small>Pad 1 jump · Pad 2 duck</small></button>
+      <button class="tile" style="--c:#3d8bff" onclick="Games.start('bricks')"><span class="ic">🧱</span><b>Brick Breaker</b><small>Pad 1 left · Pad 3 right</small></button>
+      <button class="tile" style="--c:#ff5fa8" onclick="Games.start('simon')"><span class="ic">🎵</span><b>Simon Says</b><small>Repeat the lights</small></button>
+    </div>
+    <div class="card"><h2>Best scores</h2><table class="tbl" id="best"></table></div>
+  </div>
+  <div id="gamePlay" class="hidden">
+    <div class="row" style="margin:10px 0"><b id="gameName" style="flex:1"></b><div class="mut nf" id="gameHint"></div><button class="nf" onclick="Games.quit()">Exit</button></div>
+    <canvas id="gameCanvas" width="480" height="640"></canvas>
+    <div class="gpads"><button id="gp1" onpointerdown="Games.pad(1,1)" onpointerup="Games.pad(1,0)" onpointerleave="Games.pad(1,0)">1</button><button id="gp2" onpointerdown="Games.pad(2,1)" onpointerup="Games.pad(2,0)" onpointerleave="Games.pad(2,0)">2</button><button id="gp3" onpointerdown="Games.pad(3,1)" onpointerup="Games.pad(3,0)" onpointerleave="Games.pad(3,0)">3</button></div>
+  </div>
+</section>
+
+<!-- ===================================================== CAMERA -->
+<section class="scr" id="s-camera">
+  <div class="camwrap" id="camWrap"><video id="cam" playsinline muted></video><div class="aim"></div></div>
+  <div class="card"><div class="row"><div class="swatch nf" id="camSw"></div><div><div class="big" id="camName" style="font-size:30px">--</div><div class="mut" id="camRgb">Tap Start camera</div></div></div>
+    <div class="sw"><span>Show the colour on the board lights</span><input type="checkbox" id="camMirror" checked></div>
+    <div class="sw"><span>Send to my program (<span class="kbd">when message "color"</span>)</span><input type="checkbox" id="camMsg" checked></div>
+    <div class="row"><button class="pri" id="camBtn" onclick="Cam.toggle()">Start camera</button><button class="nf" onclick="Cam.flip()">Flip</button></div></div>
+  <div class="card"><h2>Colour hunt</h2><div class="row"><div class="mut" id="huntTxt">Find something of the colour shown, and hold it in the box.</div><button class="nf" onclick="Cam.hunt()">New colour</button></div></div>
+  <div class="card"><h2>Program idea</h2><pre class="console" style="height:auto" id="camEx"></pre><button onclick="Code.load(App.CAMEX,'Colour sorter')">Open in Code</button></div>
+</section>
+
+<!-- ===================================================== PROGRAMS -->
+<section class="scr" id="s-programs">
+  <div class="card"><h2><span class="grow">On the board</span></h2><div id="onBoard" class="mut">-</div>
+    <div class="row" style="margin-top:8px"><button class="ok" onclick="App.runSaved()">▶ Run</button><button class="bad" onclick="App.stop()">■ Stop</button><button onclick="App.delBoardProg()">Delete</button></div></div>
+  <div class="card"><h2>Saved on this phone</h2><div id="progList"></div>
+    <div class="row" style="margin-top:8px"><button onclick="Progs.export()">Share all</button><button onclick="document.getElementById('impFile').click()">Import</button><input type="file" id="impFile" accept=".json,.txt,.gs" class="hidden" onchange="Progs.import(this)"></div></div>
+</section>
+
+<!-- ===================================================== SETTINGS -->
+<section class="scr" id="s-settings">
+  <div class="card"><h2>Board</h2><div id="bsNone" class="mut">Connect a board to change its settings.</div>
+    <div id="bs" class="hidden">
+      <div class="mut" id="bsInfo"></div>
+      <label class="f">Board name (shown in the app)</label><input id="bsName" maxlength="24">
+      <div class="row"><div><label class="f">Hotspot password (8+)</label><input id="bsAp"></div><div><label class="f">Channel</label><select id="bsCh"><option>1</option><option>6</option><option>11</option></select></div></div>
+      <div class="row"><div><label class="f">School Wi-Fi name (optional)</label><input id="bsSsid"></div><div><label class="f">School Wi-Fi password</label><input id="bsPass" type="password" placeholder="(unchanged)"></div></div>
+      <div class="row"><div><label class="f">Touch pins</label><input id="bsTouch" placeholder="1,2,3"></div><div><label class="f">Touch sensitivity %</label><input id="bsSens" type="number" min="2" max="60"></div></div>
+      <div class="row"><div><label class="f">Colour order (pins 10,11,12)</label><select id="bsOrder"><option>GRB</option><option>RGB</option><option>RBG</option><option>GBR</option><option>BRG</option><option>BGR</option></select></div><div><label class="f">I2C SDA, SCL</label><input id="bsI2c" placeholder="8,9"></div></div>
+      <div class="sw"><span>Lights on when the pin is LOW</span><input type="checkbox" id="bsLow"></div>
+      <div class="sw"><span>Passive buzzer (plays notes)</span><input type="checkbox" id="bsPassive"></div>
+      <div class="sw"><span>Light sensor reads backwards</span><input type="checkbox" id="bsInv"></div>
+      <div class="sw"><span>Run the saved program at power-up</span><input type="checkbox" id="bsAuto"></div>
+      <div class="sw"><span>Touch feedback (beep + flash when no program runs)</span><input type="checkbox" id="bsTfb"></div>
+      <div class="row" style="margin-top:8px"><button class="pri" onclick="Cfg.saveBoard()">Save board settings</button></div>
+      <div class="row" style="margin-top:8px"><button onclick="App.cmd({cmd:'identify'})">Identify</button><button onclick="App.cmd({cmd:'reboot'})">Restart board</button></div>
+      <p class="mut">Changing the hotspot password, channel or school Wi-Fi restarts the board; join it again after that.</p>
+    </div></div>
+  <div class="card"><h2>Board firmware</h2><div class="mut" id="fwInfo">-</div><div class="progress" style="margin:10px 0"><i id="fwBar"></i></div><button style="width:100%" id="fwBtn" onclick="Cfg.update()">Update the board over Wi-Fi</button></div>
+  <div class="card"><h2>AI (for AI prompt, AI interface and chat)</h2>
+    <label class="f">Default AI</label><select id="asProv"><option value="gemini">Google Gemini</option><option value="openai">OpenAI ChatGPT</option></select>
+    <label class="f">Gemini API key</label><input id="asGem" placeholder="YOUR_GEMINI_API_KEY" autocomplete="off">
+    <label class="f">Gemini model</label><input id="asGemM">
+    <label class="f">OpenAI (ChatGPT) API key</label><input id="asOai" placeholder="YOUR_OPENAI_API_KEY" autocomplete="off">
+    <label class="f">OpenAI model</label><input id="asOaiM">
+    <button class="pri" style="width:100%;margin-top:10px" onclick="Cfg.saveAi()">Save AI settings</button>
+    <p class="mut">Keys stay on this phone. Get a free Gemini key at aistudio.google.com.</p></div>
+  <div class="card"><h2>App</h2><div class="sw"><span>Keep the screen on</span><input type="checkbox" id="asAwake" onchange="App.awake(this.checked)"></div><div class="sw"><span>Speak say() on the phone</span><input type="checkbox" id="asSay" checked disabled></div></div>
+</section>
+
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="/gppg-bridge.js"></script>
+<script src="/gscript.js"></script>
+<script src="/gppg-app.js"></script>
+<script src="/gppg-games.js"></script>
+<script src="/gppg-blocks.js"></script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Link X Control</title>
+<meta name="theme-color" content="#0f1216">
+<style>
+  :root {
+    --bg: #0f1216; --panel: #171b21; --panel2: #1f252d; --line: #262c35; --text: #e8ecf1; --muted: #8a94a3;
+    --accent: #3ddc97; --accent-ink: #062016; --warn: #ffb547; --err: #ff5d5d; --err-ink: #fff;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f4f6f8; --panel: #ffffff; --panel2: #eef1f5; --line: #dde2e8; --text: #121820; --muted: #5d6877;
+      --accent: #0f9d63; --accent-ink: #ffffff; --warn: #b26a00; --err: #d32f2f;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+  header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent);
+           backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; gap: 10px; padding-top: 12px; padding-bottom: 12px; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 700; }
+  header .grow { flex: 1; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--err); flex: none; }
+  .dot.on { background: var(--accent); }
+  a.back { color: var(--muted); text-decoration: none; font-size: 22px; line-height: 1; padding: 2px 6px 2px 0; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .opts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding-top: 2px; }
+  select { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; padding: 7px 12px; background: var(--panel2); color: var(--muted); font-size: 14px; }
+  .seg button.on { background: var(--accent); color: var(--accent-ink); font-weight: 650; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 12px 0; }
+  .card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin: 0 0 10px; font-weight: 650;
+             display: flex; align-items: center; gap: 8px; }
+  .card h2 .grow { flex: 1; }
+  button { font: inherit; color: var(--text); cursor: pointer; background: var(--panel2); border: 1px solid var(--line);
+           border-radius: 12px; padding: 12px 8px; min-height: 48px; transition: transform .06s, background .15s; touch-action: manipulation; }
+  button:active { transform: scale(.96); }
+  button.busy { opacity: .6; }
+  button.done { background: color-mix(in srgb, var(--accent) 25%, var(--panel2)); border-color: var(--accent); }
+  button.fail { background: color-mix(in srgb, var(--err) 22%, var(--panel2)); border-color: var(--err); }
+  .grid { display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); }
+  .grid.four { grid-template-columns: repeat(4, 1fr); }
+  .grid.two { grid-template-columns: repeat(2, 1fr); }
+  .pad { display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); grid-template-areas: ". f ." "l c r" ". b ."; max-width: 330px; margin: 0 auto; }
+  .pad button { min-height: 64px; font-size: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .pad .arrow { font-size: 22px; line-height: 1; }
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; color: var(--muted); font-size: 14px; }
+  .stepper button { min-height: 36px; width: 40px; padding: 4px; }
+  .stepper b { color: var(--text); font-size: 18px; min-width: 22px; text-align: center; font-variant-numeric: tabular-nums; }
+  .dev { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+  .dev:first-child { border-top: 0; }
+  .dev span { font-weight: 600; }
+  .dev button { min-height: 42px; padding: 8px 18px; }
+  .dev .last { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 6px; }
+  .say { display: flex; gap: 8px; }
+  .say input { flex: 1; min-width: 0; font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line);
+               border-radius: 12px; padding: 10px 12px; }
+  .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); cursor: pointer; }
+  .switch input { width: 40px; height: 24px; appearance: none; background: var(--line); border-radius: 999px; position: relative; cursor: pointer; margin: 0; }
+  .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .15s; }
+  .switch input:checked { background: var(--accent); }
+  .switch input:checked::after { left: 19px; }
+  .stopbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+             background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--line); }
+  .stopbar .wrap { display: flex; gap: 10px; padding: 0; }
+  .stopbar button { flex: 1; min-height: 56px; font-size: 18px; font-weight: 800; letter-spacing: 1px; background: var(--err);
+                    border-color: var(--err); color: var(--err-ink); }
+  .stopbar button.arm { flex: 0 0 auto; font-size: 14px; letter-spacing: 0; background: var(--panel2); color: var(--err); border-color: var(--err); }
+  .toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: 90vw;
+           background: var(--text); color: var(--bg); padding: 9px 14px; border-radius: 10px; font-size: 14px; opacity: 0;
+           transition: opacity .2s; pointer-events: none; z-index: 7; text-align: center; }
+  .toast.show { opacity: 1; }
+  .toast.err { background: var(--err); color: #fff; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="back" href="/app" aria-label="Back">‹</a>
+    <div class="dot" id="dot"></div>
+    <div>
+      <h1>Control</h1>
+      <div class="sub" id="sub">connecting…</div>
+    </div>
+    <div class="grow"></div>
+    <a href="/" style="color:var(--accent);text-decoration:none;font-weight:600">Talk</a>
+  </div>
+  <div class="wrap opts" style="padding-bottom:10px">
+    <select id="robot" aria-label="Robot"></select>
+    <label class="switch"><input type="checkbox" id="speak"> Speak replies</label>
+    <div class="seg" id="lang"><button data-l="en" class="on">EN</button><button data-l="ta">தமிழ்</button></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <h2>Move</h2>
+    <div class="pad">
+      <button style="grid-area:f" data-cmd="walk forward {n} steps"><span class="arrow">↑</span>Forward</button>
+      <button style="grid-area:l" data-cmd="turn left {n} steps"><span class="arrow">↺</span>Turn left</button>
+      <button style="grid-area:c" data-cmd="reset"><span class="arrow">◎</span>Stand</button>
+      <button style="grid-area:r" data-cmd="turn right {n} steps"><span class="arrow">↻</span>Turn right</button>
+      <button style="grid-area:b" data-cmd="walk back {n} steps"><span class="arrow">↓</span>Back</button>
+    </div>
+    <div class="stepper"><button id="minus" aria-label="Fewer steps">−</button><b id="steps">2</b> steps<button id="plus" aria-label="More steps">+</button></div>
+    <div class="grid" style="margin-top:12px">
+      <button data-cmd="turn around">Turn around</button>
+      <button data-cmd="look left">Look left</button>
+      <button data-cmd="look right">Look right</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Actions</h2>
+    <div class="grid">
+      <button data-cmd="wave">Wave</button>
+      <button data-cmd="dance">Dance</button>
+      <button data-cmd="hands up">Hands up</button>
+      <button data-cmd="raise your left hand">Left hand</button>
+      <button data-cmd="raise your right hand">Right hand</button>
+      <button data-cmd="shake your head">Shake head</button>
+      <button data-cmd="introduce yourself">Introduce</button>
+      <button data-cmd="go to sleep">Sleep</button>
+      <button data-cmd="reset">Neutral</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Mood</h2>
+    <div class="grid four">
+      <button data-cmd="be happy">Happy</button>
+      <button data-cmd="be sad">Sad</button>
+      <button data-cmd="be angry">Angry</button>
+      <button data-cmd="be surprised">Surprised</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Home</h2>
+    <div id="devices"></div>
+    <div class="grid two" style="margin-top:10px">
+      <button data-cmd="turn everything on">All on</button>
+      <button data-cmd="turn everything off">All off</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Speaker</h2>
+    <div class="grid">
+      <button data-cmd="volume down">Volume −</button>
+      <button data-cmd="volume up">Volume +</button>
+      <button data-cmd="what time is it" data-speak="1">Say time</button>
+    </div>
+    <div class="say" style="margin-top:10px">
+      <input id="sayText" type="text" placeholder="Type something for Link X to say" enterkeyhint="send">
+      <button id="sayBtn" style="padding:10px 16px">Say</button>
+    </div>
+  </div>
+
+  <div class="card" id="armCard">
+    <h2>Robotic arm <span class="grow"></span><label class="switch" style="text-transform:none;letter-spacing:0"><input type="checkbox" id="fine"> Small steps</label></h2>
+    <div class="pad">
+      <button style="grid-area:f" data-arm="up"><span class="arrow">↑</span>Up</button>
+      <button style="grid-area:l" data-arm="left"><span class="arrow">←</span>Left</button>
+      <button style="grid-area:c" data-cmd="center the arm"><span class="arrow">◎</span>Center</button>
+      <button style="grid-area:r" data-arm="right"><span class="arrow">→</span>Right</button>
+      <button style="grid-area:b" data-arm="down"><span class="arrow">↓</span>Down</button>
+    </div>
+    <div class="grid" style="margin-top:8px">
+      <button data-arm="forward">Reach out</button>
+      <button data-cmd="arm home">Home</button>
+      <button data-arm="back">Pull back</button>
+      <button data-cmd="open the gripper">Grip open</button>
+      <button data-cmd="close the gripper">Grip close</button>
+      <button data-cmd="resume the arm">Resume</button>
+    </div>
+    <h2 style="margin-top:14px">Hand</h2>
+    <div class="grid">
+      <button data-cmd="open the hand">Open</button>
+      <button data-cmd="close the hand">Close</button>
+      <button data-cmd="make a fist">Fist</button>
+      <button data-cmd="point with the hand">Point</button>
+      <button data-cmd="thumbs up">Thumbs up</button>
+      <button data-cmd="peace sign">Peace</button>
+      <button data-cmd="pinch">Pinch</button>
+      <button data-cmd="rock on">Rock</button>
+      <button data-cmd="relax the hand">Relax</button>
+    </div>
+  </div>
+</div>
+
+<div class="stopbar"><div class="wrap">
+  <button id="stop">STOP</button>
+  <button id="armStop" class="arm">Stop arm</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const store = {
+    get(k, d = "") { try { return localStorage.getItem("linkx." + k) ?? d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem("linkx." + k, v); } catch {} },
+  };
+  const DEVICES = [["light", "Light"], ["fan", "Fan"], ["tv", "TV"], ["pump", "Pump"]];
+  let status = {}, steps = Number(store.get("steps", "2")) || 2, lang = store.get("panelLang", "en");
+
+  $("speak").checked = store.get("speak", "0") === "1";
+  $("speak").onchange = () => store.set("speak", $("speak").checked ? "1" : "0");
+  $("fine").checked = store.get("fine", "0") === "1";
+  $("fine").onchange = () => store.set("fine", $("fine").checked ? "1" : "0");
+  document.querySelectorAll("#lang button").forEach(b => {
+    b.classList.toggle("on", b.dataset.l === lang);
+    b.onclick = () => { lang = b.dataset.l; store.set("panelLang", lang); document.querySelectorAll("#lang button").forEach(x => x.classList.toggle("on", x === b)); };
+  });
+  const showSteps = () => { $("steps").textContent = steps; store.set("steps", String(steps)); };
+  $("minus").onclick = () => { steps = Math.max(1, steps - 1); showSteps(); };
+  $("plus").onclick = () => { steps = Math.min(10, steps + 1); showSteps(); };
+  showSteps();
+
+  $("devices").innerHTML = DEVICES.map(([k, n]) =>
+    `<div class="dev"><span>${n}<span class="last" id="last-${k}"></span></span>` +
+    `<button data-cmd="turn on the ${k}" data-dev="${k}" data-state="on">On</button>` +
+    `<button data-cmd="turn off the ${k}" data-dev="${k}" data-state="off">Off</button></div>`).join("");
+
+  function toast(t, err) {
+    const e = $("toast"); e.textContent = t; e.classList.toggle("err", !!err); e.classList.add("show");
+    clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), err ? 3500 : 1800);
+  }
+  function flash(btn, ok) {
+    if (!btn) return;
+    btn.classList.remove("busy", "done", "fail");
+    btn.classList.add(ok ? "done" : "fail");
+    setTimeout(() => btn.classList.remove("done", "fail"), 700);
+  }
+
+  async function send(command, btn, speakOverride) {
+    if (btn) btn.classList.add("busy");
+    try {
+      const r = await fetch("/api/control", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ command, device: $("robot").value, speak: speakOverride || $("speak").checked, lang, token: store.get("token") }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 403) {
+        const t = prompt("Device token (same as in the Link X Server app):", store.get("token"));
+        if (t !== null) store.set("token", t.trim());
+        flash(btn, false);
+        return;
+      }
+      const ok = r.ok && j.ok;
+      flash(btn, ok);
+      if (!ok) toast(j.error || j.detail || "Failed", true);
+      else if (navigator.vibrate) navigator.vibrate(15);
+      if (ok && btn && btn.dataset.dev) $("last-" + btn.dataset.dev).textContent = btn.dataset.state === "on" ? "· on" : "· off";
+    } catch {
+      flash(btn, false);
+      toast("Server not reachable", true);
+    }
+  }
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.cmd) send(b.dataset.cmd.replace("{n}", steps), b, b.dataset.speak === "1");
+    else if (b.dataset.arm) send(`move the arm ${b.dataset.arm}${$("fine").checked ? " a little" : ""}`, b);
+  });
+  $("stop").onclick = () => send("stop", $("stop"));
+  $("armStop").onclick = () => send("stop the arm", $("armStop"));
+
+  async function say() {
+    const t = $("sayText").value.trim(), d = $("robot").value;
+    if (!t) return;
+    if (!d) { toast("No robot connected", true); return; }
+    const r = await fetch(`/api/devices/${encodeURIComponent(d)}/say`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: t }) });
+    if (r.ok) { $("sayText").value = ""; toast("Speaking"); } else toast("Robot not connected", true);
+  }
+  $("sayBtn").onclick = say;
+  $("sayText").addEventListener("keydown", e => { if (e.key === "Enter") say(); });
+
+  async function refresh() {
+    try { status = await (await fetch("/api/status", { cache: "no-store" })).json(); } catch { status = {}; }
+    const robots = status.devices || [];
+    const sel = $("robot"), cur = sel.value || store.get("panelRobot");
+    sel.innerHTML = robots.length ? robots.map(d => `<option value="${d}">${d}</option>`).join("") : `<option value="">no robot</option>`;
+    if (robots.includes(cur)) sel.value = cur;
+    $("dot").classList.toggle("on", robots.length > 0);
+    $("sub").textContent = status.status !== "ok" ? "server not reachable" : robots.length ? `${robots.length === 1 ? "Robot" : "Robots"} online` : "Waiting for the robot…";
+    $("armCard").classList.toggle("hidden", !status.arm || status.arm === "disabled");
+    $("armStop").classList.toggle("hidden", !status.arm || status.arm === "disabled");
+  }
+  $("robot").onchange = () => store.set("panelRobot", $("robot").value);
+  refresh();
+  setInterval(refresh, 3000);
+})();
+</script>
+</body>
+</html>

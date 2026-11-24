@@ -1,0 +1,80 @@
+{
+  "name": "G-Bro PPG",
+  "short_name": "G-Bro PPG",
+  "description": "Build. Code. Play. Visual Block Coding, G-Script, Games, Robotics & Hardware Control for G-Bro S3",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "categories": [
+    "education",
+    "developer",
+    "games",
+    "utilities"
+  ],
+  "shortcuts": [
+    {
+      "name": "Block Coding",
+      "short_name": "Blocks",
+      "url": "/#blocks",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "G-Script Code",
+      "short_name": "Code",
+      "url": "/#code",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Gaming Portal",
+      "short_name": "Games",
+      "url": "/#games",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Connect Board",
+      "short_name": "Connect",
+      "url": "/#connect",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Robot Control",
+      "short_name": "Robot",
+      "url": "/robot",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "GBro Class",
+      "short_name": "Class",
+      "url": "/class",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
