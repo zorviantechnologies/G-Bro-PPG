@@ -386,10 +386,37 @@
     <div class="card"><h2>Best scores</h2><table class="tbl" id="best"></table></div>
   </div>
   <div id="gamePlay" class="hidden">
-    <div class="row" style="margin:10px 0"><b id="gameName" style="flex:1"></b><div class="mut nf" id="gameHint"></div><button class="nf" onclick="Games.quit()">Exit</button></div>
+    <div class="row mobile-game-header" style="margin:10px 0"><b id="gameName" style="flex:1"></b><div class="mut nf" id="gameHint"></div><button class="nf" onclick="Games.quit()">Exit</button></div>
     <div class="desktop-kbd-hints">⌨️ <b>Keyboard:</b> [Space / ↑ / 1] Flap / Jump &bull; [↓ / 2] Duck &bull; [← / →] Move Paddle &bull; [Esc] Quit</div>
-    <canvas id="gameCanvas" width="480" height="640"></canvas>
-    <div class="gpads"><button id="gp1" onpointerdown="Games.pad(1,1)" onpointerup="Games.pad(1,0)" onpointerleave="Games.pad(1,0)">1</button><button id="gp2" onpointerdown="Games.pad(2,1)" onpointerup="Games.pad(2,0)" onpointerleave="Games.pad(2,0)">2</button><button id="gp3" onpointerdown="Games.pad(3,1)" onpointerup="Games.pad(3,0)" onpointerleave="Games.pad(3,0)">3</button></div>
+    <div class="mobile-device-frame">
+      <div class="device-speaker"></div>
+      <canvas id="gameCanvas" width="480" height="640"></canvas>
+      <div class="gpads"><button id="gp1" onpointerdown="Games.pad(1,1)" onpointerup="Games.pad(1,0)" onpointerleave="Games.pad(1,0)">1</button><button id="gp2" onpointerdown="Games.pad(2,1)" onpointerup="Games.pad(2,0)" onpointerleave="Games.pad(2,0)">2</button><button id="gp3" onpointerdown="Games.pad(3,1)" onpointerup="Games.pad(3,0)" onpointerleave="Games.pad(3,0)">3</button></div>
+    </div>
+    <div class="desktop-game-sidebar">
+      <div class="card" style="margin:0">
+        <h2 style="font-size:14px;color:var(--accent);margin:0 0 8px">🎮 Desktop Game Console</h2>
+        <div style="font-size:18px;font-weight:700;margin-bottom:4px" id="dtGameName">Flappy G-Bro</div>
+        <div class="mut" style="font-size:13px;margin-bottom:12px" id="dtGameHint">Pad 1 = flap</div>
+        <div class="row" style="margin:10px 0"><span class="chip ok">● Live Sync</span><span class="mut" style="font-size:12px">Touch pads &amp; board active</span></div>
+      </div>
+      <div class="card" style="margin:12px 0 0">
+        <h2 style="font-size:13px;margin:0 0 10px">⌨️ Controls</h2>
+        <table class="tbl" style="font-size:13px">
+          <tr><td><span class="kbd">Space</span> / <span class="kbd">↑</span></td><td><b>Action 1</b> (Flap / Jump)</td></tr>
+          <tr><td><span class="kbd">↓</span> / <span class="kbd">2</span></td><td><b>Action 2</b> (Duck / Launch)</td></tr>
+          <tr><td><span class="kbd">←</span> / <span class="kbd">→</span></td><td><b>Paddle Left / Right</b></td></tr>
+          <tr><td><span class="kbd">Mouse</span></td><td>Click directly on game screen</td></tr>
+          <tr><td><span class="kbd">Esc</span></td><td>Quit to Game Menu</td></tr>
+        </table>
+      </div>
+      <div class="card" style="margin:12px 0 0">
+        <div class="row">
+          <button class="pri" style="flex:1" onclick="Games.start(Games.key || 'flappy')">🔄 Restart</button>
+          <button class="bad" style="flex:1" onclick="Games.quit()">✕ Exit Game</button>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 

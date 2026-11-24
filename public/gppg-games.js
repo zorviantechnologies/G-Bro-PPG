@@ -8,6 +8,8 @@ const Games = {
     dino: { name: 'Dino Dash', hint: 'Pad 1 jump · Pad 2 duck' },
     bricks: { name: 'Brick Breaker', hint: 'Pad 1 ← · Pad 2 launch · Pad 3 →' },
     simon: { name: 'Simon Says', hint: 'Repeat with pads 1 2 3' },
+    pong: { name: 'Retro Pong', hint: 'Pad 1 left · Pad 3 right' },
+    race: { name: 'Touch Racer', hint: 'Tap the lit pad fast' },
   },
   best(k, v) {
     const b = store.get('best', {});
@@ -23,13 +25,59 @@ const Games = {
   start(k) {
     this.quit(true);
     App.fx({ cmd: 'stop' });                      // the board's own program would also react to the pads
+    if (!this.LIST[k]) k = 'flappy';
     $('gameMenu').classList.add('hidden');
     $('gamePlay').classList.remove('hidden');
     $('gameName').textContent = this.LIST[k].name;
     $('gameHint').textContent = this.LIST[k].hint;
+    if ($('dtGameName')) $('dtGameName').textContent = this.LIST[k].name;
+    if ($('dtGameHint')) $('dtGameHint').textContent = this.LIST[k].hint;
     const cv = $('gameCanvas');
+    if (!this._hasCvListener) {
+      this._hasCvListener = true;
+      cv.addEventListener('pointerdown', e => {
+        if (!this.cur) return;
+        const rect = cv.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width;
+        const y = (e.clientY - rect.top) / rect.height;
+        if (this.key === 'flappy') {
+          this.pad(1, true);
+          setTimeout(() => this.pad(1, false), 120);
+        } else if (this.key === 'dino') {
+          if (y > 0.65) {
+            this.pad(2, true);
+            setTimeout(() => this.pad(2, false), 180);
+          } else {
+            this.pad(1, true);
+            setTimeout(() => this.pad(1, false), 120);
+          }
+        } else if (this.key === 'bricks' || this.key === 'pong') {
+          if (y < 0.45 || (x >= 0.35 && x <= 0.65)) {
+            this.pad(2, true);
+            setTimeout(() => this.pad(2, false), 120);
+          } else if (x < 0.35) {
+            this.pad(1, true);
+            setTimeout(() => this.pad(1, false), 150);
+          } else {
+            this.pad(3, true);
+            setTimeout(() => this.pad(3, false), 150);
+          }
+        } else if (this.key === 'simon' || this.key === 'race') {
+          if (x < 0.33) {
+            this.pad(1, true);
+            setTimeout(() => this.pad(1, false), 150);
+          } else if (x < 0.66) {
+            this.pad(2, true);
+            setTimeout(() => this.pad(2, false), 150);
+          } else {
+            this.pad(3, true);
+            setTimeout(() => this.pad(3, false), 150);
+          }
+        }
+      });
+    }
     this.ctx = cv.getContext('2d');
-    this.cur = GAME[k]();
+    this.cur = (GAME[k] || GAME.flappy)();
     this.key = k;
     this.t = performance.now();
     if (NATIVE && NATIVE.keepScreenOn) NATIVE.keepScreenOn(true);
@@ -328,15 +376,40 @@ const GAME = {
   },
 };
 
+GAME.pong = GAME.bricks;
+GAME.race = GAME.simon;
+
 // keyboard (desktop testing, Bluetooth keyboards): 1 2 3, or ← space →
 window.addEventListener('keydown', e => {
   if (!Games.cur) return;
   if (e.key === 'Escape') { Games.quit(); return; }
   if (e.repeat) return;
-  const k = { 1: 1, 2: 2, 3: 3, ArrowLeft: 1, ' ': 2, ArrowUp: 1, ArrowDown: 2, ArrowRight: 3 }[e.key];
-  if (k) { e.preventDefault(); Games.pad(k, true); }
+  let p = null;
+  const k = e.key;
+  if (k === '1' || k === 'ArrowLeft') p = 1;
+  else if (k === '2' || k === 'ArrowDown') p = 2;
+  else if (k === '3' || k === 'ArrowRight') p = 3;
+  else if (k === 'ArrowUp') p = 1;
+  else if (k === ' ' || e.code === 'Space') {
+    if (Games.key === 'flappy' || Games.key === 'dino') p = 1;
+    else p = 2;
+  }
+  if (p) {
+    e.preventDefault();
+    Games.pad(p, true);
+  }
 });
 window.addEventListener('keyup', e => {
-  const k = { 1: 1, 2: 2, 3: 3, ArrowLeft: 1, ' ': 2, ArrowUp: 1, ArrowDown: 2, ArrowRight: 3 }[e.key];
-  if (k) Games.pad(k, false);
+  if (!Games.cur) return;
+  let p = null;
+  const k = e.key;
+  if (k === '1' || k === 'ArrowLeft') p = 1;
+  else if (k === '2' || k === 'ArrowDown') p = 2;
+  else if (k === '3' || k === 'ArrowRight') p = 3;
+  else if (k === 'ArrowUp') p = 1;
+  else if (k === ' ' || e.code === 'Space') {
+    if (Games.key === 'flappy' || Games.key === 'dino') p = 1;
+    else p = 2;
+  }
+  if (p) Games.pad(p, false);
 });

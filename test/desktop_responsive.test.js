@@ -74,13 +74,16 @@ for (const file of htmlFiles) {
 }
 console.log(`✓ All ${htmlFiles.length} HTML files link /desktop.css properly in <head>`);
 
-// 8. Verify Gaming Portal desktop enhancements
+// 8. Verify Gaming Portal desktop mobile perspective view enhancements
 assert(cssContent.includes('#gameCanvas'), 'Game canvas styling missing');
-assert(cssContent.includes('.desktop-kbd-hints'), 'Desktop keyboard hints styling missing');
+assert(cssContent.includes('.mobile-device-frame'), 'Mobile device frame styling missing');
+assert(cssContent.includes('.desktop-game-sidebar'), 'Desktop game sidebar styling missing');
 const gamesJsPath = path.join(publicDir, 'gppg-games.js');
 const gamesJs = fs.readFileSync(gamesJsPath, 'utf8');
 assert(gamesJs.includes('ArrowLeft') && gamesJs.includes('ArrowRight') && gamesJs.includes('Escape'), 'Keyboard arrow and escape handlers missing in gppg-games.js');
-console.log('✓ Gaming portal desktop canvas, keyboard hints, and key bindings verified');
+assert(gamesJs.includes('pointerdown'), 'Canvas mouse/touch pointer handler missing in gppg-games.js');
+assert(gamesJs.includes('pong:') && gamesJs.includes('race:'), 'Game aliases missing in gppg-games.js');
+console.log('✓ Gaming portal desktop mobile perspective view, canvas mouse clicks, and key bindings verified');
 
 // 9. Verify additional modules desktop support (Class, Robot, Control, Link X Server, Voice)
 assert(cssContent.includes('#boards'), 'GBro Class boards grid missing');

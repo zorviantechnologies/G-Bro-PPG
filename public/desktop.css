@@ -6,8 +6,10 @@
    ========================================================================== */
 
 /* Base utility: Hidden on mobile (< 768px) to protect mobile view 100% */
-.desktop-kbd-hints {
-  display: none;
+.desktop-kbd-hints,
+.desktop-game-sidebar,
+.device-speaker {
+  display: none !important;
 }
 
 /* ==========================================================================
@@ -713,7 +715,7 @@
     overflow-y: auto;
   }
 
-  /* Gaming Portal */
+  /* Gaming Portal Desktop - Mobile Perspective View */
   #s-games #gameMenu .grid {
     grid-template-columns: repeat(4, 1fr);
     gap: 16px;
@@ -724,23 +726,76 @@
   }
 
   #s-games #gamePlay {
-    max-width: 520px;
+    display: grid !important;
+    grid-template-columns: minmax(320px, 390px) 1fr;
+    gap: 28px;
+    align-items: start;
+    max-width: 860px;
+    margin: 10px auto 0;
+  }
+
+  .mobile-game-header,
+  .desktop-kbd-hints {
+    display: none !important;
+  }
+
+  .mobile-device-frame {
+    background: var(--panel);
+    border: 2px solid var(--line);
+    border-radius: 28px;
+    padding: 14px 14px 16px;
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
+    position: relative;
+    max-width: 390px;
     margin: 0 auto;
+    width: 100%;
+  }
+
+  .device-speaker {
+    display: block !important;
+    width: 50px;
+    height: 5px;
+    background: #2a3240;
+    border-radius: 999px;
+    margin: 0 auto 12px;
   }
 
   #gameCanvas {
-    max-height: 560px;
-    margin: 0 auto;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    width: 100% !important;
+    aspect-ratio: 480 / 640;
+    max-height: min(480px, calc(100vh - 270px));
+    object-fit: contain;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    transition: transform .08s ease;
+  }
+
+  #gameCanvas:active {
+    transform: scale(0.995);
+  }
+
+  .gpads {
+    margin-top: 12px;
+    gap: 8px;
   }
 
   .gpads button {
+    min-height: 48px;
+    font-size: 16px;
+    border-radius: 12px;
     cursor: pointer;
     transition: transform .08s, background .12s;
   }
 
   .gpads button:hover {
     background: color-mix(in srgb, var(--accent) 25%, var(--panel2));
+  }
+
+  .desktop-game-sidebar {
+    display: flex !important;
+    flex-direction: column;
+    gap: 14px;
   }
 }
 
