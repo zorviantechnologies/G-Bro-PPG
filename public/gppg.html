@@ -140,6 +140,7 @@
   .pwa-banner.visible { display:flex; }
 
 </style>
+  <link rel="stylesheet" href="/desktop.css">
 </head>
 <body>
 <header><div class="wrap bar">
@@ -386,6 +387,7 @@
   </div>
   <div id="gamePlay" class="hidden">
     <div class="row" style="margin:10px 0"><b id="gameName" style="flex:1"></b><div class="mut nf" id="gameHint"></div><button class="nf" onclick="Games.quit()">Exit</button></div>
+    <div class="desktop-kbd-hints">⌨️ <b>Keyboard:</b> [Space / ↑ / 1] Flap / Jump &bull; [↓ / 2] Duck &bull; [← / →] Move Paddle &bull; [Esc] Quit</div>
     <canvas id="gameCanvas" width="480" height="640"></canvas>
     <div class="gpads"><button id="gp1" onpointerdown="Games.pad(1,1)" onpointerup="Games.pad(1,0)" onpointerleave="Games.pad(1,0)">1</button><button id="gp2" onpointerdown="Games.pad(2,1)" onpointerup="Games.pad(2,0)" onpointerleave="Games.pad(2,0)">2</button><button id="gp3" onpointerdown="Games.pad(3,1)" onpointerup="Games.pad(3,0)" onpointerleave="Games.pad(3,0)">3</button></div>
   </div>

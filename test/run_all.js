@@ -15,6 +15,9 @@ try {
 
   console.log('\n--- 4. Running Public Assets & PWA Tests ---');
   require('./mock_http.test.js');
+
+  console.log('\n--- 5. Running Desktop View Optimization & Responsive Tests ---');
+  require('./desktop_responsive.test.js');
 } catch (e) {
   console.error('\n❌ Test suite failed:', e);
   process.exit(1);

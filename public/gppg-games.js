@@ -330,7 +330,9 @@ const GAME = {
 
 // keyboard (desktop testing, Bluetooth keyboards): 1 2 3, or ← space →
 window.addEventListener('keydown', e => {
-  if (!Games.cur || e.repeat) return;
+  if (!Games.cur) return;
+  if (e.key === 'Escape') { Games.quit(); return; }
+  if (e.repeat) return;
   const k = { 1: 1, 2: 2, 3: 3, ArrowLeft: 1, ' ': 2, ArrowUp: 1, ArrowDown: 2, ArrowRight: 3 }[e.key];
   if (k) { e.preventDefault(); Games.pad(k, true); }
 });

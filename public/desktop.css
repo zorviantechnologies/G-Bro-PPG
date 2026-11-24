@@ -1,0 +1,933 @@
+/* ==========================================================================
+   G-BRO PPG – DESKTOP & LARGE SCREEN RESPONSIVE STYLESHEET
+   CRITICAL REQUIREMENT:
+   ONLY APPLIES TO SCREENS >= 768px (Tablets) AND >= 1024px (Desktops).
+   ALL MOBILE DEFAULTS (< 768px) REMAIN 100% UNTOUCHED AND INTACT.
+   ========================================================================== */
+
+/* Base utility: Hidden on mobile (< 768px) to protect mobile view 100% */
+.desktop-kbd-hints {
+  display: none;
+}
+
+/* ==========================================================================
+   1. TABLET BREAKPOINT (768px to 1023px)
+   ========================================================================== */
+@media (min-width: 768px) {
+  .wrap {
+    max-width: 860px;
+    padding: 0 20px;
+  }
+
+  header .bar {
+    height: 60px;
+  }
+
+  /* Home Dashboard Grid */
+  #s-home .grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .tile {
+    min-height: 108px;
+    padding: 16px;
+  }
+
+  .tile .ic {
+    font-size: 28px;
+  }
+
+  .tile b {
+    font-size: 15.5px;
+  }
+
+  /* Blockly & Code Editor */
+  #blocklyArea {
+    height: calc(100vh - 200px);
+    min-height: 500px;
+  }
+
+  .editor textarea {
+    min-height: 420px;
+  }
+
+  /* Games */
+  #s-games #gameMenu .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  #gamePlay {
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .desktop-kbd-hints {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 8px 14px;
+    margin: 10px 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .desktop-kbd-hints b {
+    color: var(--accent);
+  }
+}
+
+/* ==========================================================================
+   2. DESKTOP BREAKPOINT (1024px and above)
+      Targeting: 1024px, 1280px, 1366x768, 1440x900, 1600x900
+   ========================================================================== */
+@media (min-width: 1024px) {
+  /* Layout & Container */
+  .wrap {
+    max-width: 1180px;
+    padding: 0 28px;
+  }
+
+  body {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* Desktop Header Bar */
+  header {
+    background: color-mix(in srgb, var(--bg) 95%, transparent);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bar {
+    height: 64px;
+    gap: 16px;
+  }
+
+  .bar h1 {
+    font-size: 20px;
+    letter-spacing: 0.3px;
+  }
+
+  .chip {
+    padding: 7px 16px;
+    font-size: 13.5px;
+    max-width: 340px;
+    transition: background .15s ease, border-color .15s ease;
+  }
+
+  .chip:hover {
+    background: var(--panel);
+    border-color: var(--accent);
+  }
+
+  .pwa-btn {
+    padding: 7px 16px;
+    font-size: 13px;
+    transition: transform .12s ease, box-shadow .15s ease;
+  }
+
+  .pwa-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(255, 176, 32, 0.35);
+  }
+
+  .apps-btn {
+    width: 42px;
+    height: 42px;
+    font-size: 20px;
+    transition: background .15s ease, border-color .15s ease;
+  }
+
+  .apps-btn:hover {
+    background: var(--panel);
+    border-color: var(--accent);
+  }
+
+  /* Cards & Surface Panels */
+  .card {
+    padding: 18px 22px;
+    margin: 16px 0;
+    border-radius: 18px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  }
+
+  .card h2 {
+    font-size: 13px;
+    margin-bottom: 14px;
+    letter-spacing: 0.9px;
+  }
+
+  /* Buttons & Hover Effects */
+  button {
+    min-height: 42px;
+    padding: 10px 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, transform .1s ease, box-shadow .15s ease;
+  }
+
+  button:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--panel2));
+  }
+
+  button:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  button.pri:hover:not(:disabled) {
+    box-shadow: 0 4px 14px rgba(255, 176, 32, 0.35);
+    background: color-mix(in srgb, var(--accent) 92%, white);
+  }
+
+  button.ok:hover:not(:disabled) {
+    box-shadow: 0 4px 14px rgba(54, 214, 138, 0.3);
+  }
+
+  input, select, textarea {
+    padding: 11px 14px;
+    min-height: 44px;
+    font-size: 14.5px;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(255, 176, 32, 0.16);
+  }
+
+  /* Custom Desktop Scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--bg);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--muted);
+  }
+
+  /* ------------------------------------------------------------------------
+     HOME DASHBOARD (Desktop Grid Layout)
+     ------------------------------------------------------------------------ */
+  #s-home .hero {
+    padding: 24px 32px;
+    margin: 18px 0 12px;
+    border-radius: 24px;
+    gap: 22px;
+  }
+
+  #s-home .hero .logo {
+    width: 70px;
+    height: 70px;
+    font-size: 28px;
+    border-radius: 20px;
+    box-shadow: 0 6px 18px rgba(255, 176, 32, 0.28);
+  }
+
+  #s-home .hero h2 {
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  #s-home .hero p {
+    font-size: 14.5px;
+  }
+
+  #s-home .sect {
+    font-size: 13px;
+    margin: 26px 2px 14px;
+  }
+
+  /* 4-Column Grid on 1024px+ */
+  #s-home .grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+
+  .tile {
+    min-height: 120px;
+    padding: 18px 18px 16px;
+    border-radius: 18px;
+    cursor: pointer;
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+
+  .tile:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+  }
+
+  .tile .ic {
+    font-size: 30px;
+    margin-bottom: 2px;
+  }
+
+  .tile b {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+
+  .tile small {
+    font-size: 12.5px;
+    line-height: 1.35;
+    margin-top: 3px;
+  }
+
+  /* ------------------------------------------------------------------------
+     BLOCK CODING (Blockly Desktop Layout)
+     ------------------------------------------------------------------------ */
+  #s-blocks #blocklyArea {
+    height: calc(100vh - 170px);
+    min-height: 580px;
+    max-height: 860px;
+    border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+  }
+
+  /* ------------------------------------------------------------------------
+     G-SCRIPT CODE EDITOR (Desktop Side-by-Side Split)
+     ------------------------------------------------------------------------ */
+  #s-code {
+    display: grid;
+    grid-template-columns: 1.35fr 0.85fr;
+    grid-template-rows: auto 1fr auto;
+    gap: 16px;
+    align-items: start;
+  }
+
+  #s-code > .row:first-of-type {
+    grid-column: 1 / span 2;
+    grid-row: 1;
+    margin: 10px 0 6px;
+  }
+
+  #s-code > .editor {
+    grid-column: 1;
+    grid-row: 2;
+    height: calc(100vh - 240px);
+    min-height: 520px;
+    max-height: 780px;
+    margin: 0;
+  }
+
+  #s-code > .editor textarea {
+    height: 100%;
+    min-height: 520px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  #s-code > .err {
+    grid-column: 1;
+    margin-top: 4px;
+  }
+
+  #s-code > details.card {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0;
+    height: calc(100vh - 240px);
+    min-height: 520px;
+    max-height: 780px;
+    overflow-y: auto;
+  }
+
+  #s-code > .runbar {
+    grid-column: 1 / span 2;
+    grid-row: 3;
+    padding: 12px 0;
+  }
+
+  /* ------------------------------------------------------------------------
+     HARDWARE MODULES: DESKTOP MULTI-COLUMN LAYOUTS
+     ------------------------------------------------------------------------ */
+  /* LED Screen (Pick Light & Live Preview) */
+  #s-led1 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  #s-led1 > .card {
+    margin: 0;
+  }
+
+  #s-led1 > p.mut {
+    grid-column: 1 / span 2;
+  }
+
+  /* Three LED Screen (Status, Color Mixer, Effects) */
+  #s-led3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  #s-led3 > .card:nth-of-type(1) {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+
+  #s-led3 > .card:nth-of-type(2) {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
+
+  #s-led3 > .card:nth-of-type(3) {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0;
+  }
+
+  #s-led3 > p.mut {
+    grid-column: 1 / span 2;
+  }
+
+  /* Buzzer & Piano */
+  #s-buzzer .piano {
+    height: 175px;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  #s-buzzer .piano button {
+    font-size: 13px;
+    padding-bottom: 12px;
+    cursor: pointer;
+    transition: background .1s, transform .08s;
+  }
+
+  #s-buzzer .piano button:hover {
+    background: #ffffff;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  }
+
+  #s-buzzer .piano button.sharp:hover {
+    background: #383838;
+  }
+
+  #s-buzzer #tunes {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  /* Sensor Interface (Light Sensor, Graph, Touch Pads, Pins) */
+  #s-sensors {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  #s-sensors > .card {
+    margin: 0 0 16px;
+  }
+
+  #s-sensors > .card:nth-of-type(1) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  #s-sensors > .card:nth-of-type(4) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  #s-sensors > .card:nth-of-type(2) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  #s-sensors > .card:nth-of-type(3) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  #s-sensors canvas.graph {
+    height: 190px;
+  }
+
+  /* I2C Interface (Scanner & OLED) */
+  #s-i2c {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  #s-i2c > .card:nth-of-type(1) {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+
+  #s-i2c > .card:nth-of-type(2) {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
+
+  #s-i2c > .card:nth-of-type(3) {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0;
+  }
+
+  #s-i2c > p.mut {
+    grid-column: 1 / span 2;
+  }
+
+  /* M2M Board-to-Board (Config/Send on Left, Log on Right) */
+  #s-m2m {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  #s-m2m > .card:nth-of-type(1) { grid-column: 1; grid-row: 1; margin: 0; }
+  #s-m2m > .card:nth-of-type(2) { grid-column: 1; grid-row: 2; margin: 0; }
+  #s-m2m > .card:nth-of-type(4) { grid-column: 1; grid-row: 3; margin: 0; }
+  #s-m2m > .card:nth-of-type(3) {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    margin: 0;
+  }
+
+  #s-m2m #mLog {
+    height: 400px;
+  }
+
+  /* AI Interface */
+  #s-aiface {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  #s-aiface > .card:nth-of-type(1) { grid-column: 1; grid-row: 1; margin: 0; }
+  #s-aiface > .card:nth-of-type(2) { grid-column: 1; grid-row: 2; margin: 0; }
+  #s-aiface > .card:nth-of-type(4) { grid-column: 1; grid-row: 3; margin: 0; }
+  #s-aiface > .card:nth-of-type(3) {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    margin: 0;
+  }
+
+  #s-aiface #aiLog {
+    height: 400px;
+  }
+
+  /* STEM Tutor Chat */
+  #s-chat {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  #s-chat .msgs {
+    min-height: 460px;
+    max-height: calc(100vh - 280px);
+    overflow-y: auto;
+    padding: 12px;
+  }
+
+  /* Webcam Colour Detection */
+  #s-camera {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  #s-camera .camwrap {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    max-height: 500px;
+    width: 100%;
+    margin: 0;
+  }
+
+  #s-camera > .card:nth-of-type(1) { grid-column: 2; grid-row: 1; margin: 0; }
+  #s-camera > .card:nth-of-type(2) { grid-column: 2; grid-row: 2; margin: 0; }
+  #s-camera > .card:nth-of-type(3) { grid-column: 2; grid-row: 3; margin: 0; }
+
+  /* Board Connection */
+  #s-connect {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  #s-connect > .card:nth-of-type(1) {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+
+  #s-connect > .card:nth-of-type(2) {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
+
+  #s-connect > .card:nth-of-type(3) {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0;
+  }
+
+  #s-connect > p.mut {
+    grid-column: 1 / span 2;
+  }
+
+  /* Settings Screen */
+  #s-settings {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  #s-settings > .card:nth-of-type(1) {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    margin: 0;
+  }
+
+  #s-settings > .card:nth-of-type(2) {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
+
+  #s-settings > .card:nth-of-type(3) {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0;
+  }
+
+  #s-settings > .card:nth-of-type(4) {
+    grid-column: 2;
+    grid-row: 3;
+    margin: 0;
+  }
+
+  /* ------------------------------------------------------------------------
+     RUN / CONSOLE SCREEN (Desktop 2-Column Split: Canvas on Left, Console on Right)
+     ------------------------------------------------------------------------ */
+  #s-run {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  #s-run > .card:nth-of-type(1) {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+  }
+
+  #s-run > .card:nth-of-type(2) {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0;
+  }
+
+  #s-run > .card:nth-of-type(3) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+
+  #s-run #console {
+    height: 420px;
+    max-height: calc(100vh - 270px);
+  }
+
+  #s-run > .runbar {
+    grid-column: 1 / span 2;
+    padding: 12px 0;
+  }
+
+  /* ------------------------------------------------------------------------
+     AI PROMPT PROGRAMMING SCREEN
+     ------------------------------------------------------------------------ */
+  #s-ai {
+    max-width: 940px;
+    margin: 0 auto;
+  }
+
+  #s-ai #aiMsgs {
+    min-height: 460px;
+    max-height: calc(100vh - 290px);
+    overflow-y: auto;
+    padding: 14px;
+  }
+
+  #s-ai .composer {
+    max-width: 940px;
+    margin: 0 auto;
+  }
+
+  /* ------------------------------------------------------------------------
+     MY PROGRAMS SCREEN (Side-by-Side Board & Phone Programs)
+     ------------------------------------------------------------------------ */
+  #s-programs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  #s-programs > .card {
+    margin: 0;
+    min-height: 380px;
+  }
+
+  #s-programs #progList {
+    max-height: 440px;
+    overflow-y: auto;
+  }
+
+  /* Gaming Portal */
+  #s-games #gameMenu .grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  #s-games #gameMenu .tile {
+    min-height: 130px;
+  }
+
+  #s-games #gamePlay {
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  #gameCanvas {
+    max-height: 560px;
+    margin: 0 auto;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  .gpads button {
+    cursor: pointer;
+    transition: transform .08s, background .12s;
+  }
+
+  .gpads button:hover {
+    background: color-mix(in srgb, var(--accent) 25%, var(--panel2));
+  }
+}
+
+/* ==========================================================================
+   3. LARGE DESKTOP & WIDE MONITORS (1440px and above)
+      Targeting: 1440x900, 1600x900, 1920x1080
+   ========================================================================== */
+@media (min-width: 1440px) {
+  .wrap {
+    max-width: 1380px;
+    padding: 0 34px;
+  }
+
+  /* 5-Column Grid for Home Dashboard */
+  #s-home .grid {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+  }
+
+  .tile {
+    min-height: 124px;
+    padding: 20px 20px 18px;
+  }
+
+  .tile .ic {
+    font-size: 32px;
+  }
+
+  .tile b {
+    font-size: 16.5px;
+  }
+
+  #s-blocks #blocklyArea {
+    height: calc(100vh - 160px);
+    max-height: 900px;
+  }
+
+  #s-code > .editor {
+    height: calc(100vh - 220px);
+    max-height: 840px;
+  }
+
+  #s-code > details.card {
+    height: calc(100vh - 220px);
+    max-height: 840px;
+  }
+}
+
+/* ==========================================================================
+   4. ULTRA-WIDE SCREENS (1920px - 2560px)
+   ========================================================================== */
+@media (min-width: 1920px) {
+  .wrap {
+    max-width: 1560px;
+    padding: 0 40px;
+  }
+
+  #s-home .grid {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 18px;
+  }
+
+  .tile {
+    min-height: 132px;
+  }
+
+  .tile b {
+    font-size: 17px;
+  }
+
+  .card {
+    padding: 22px 26px;
+  }
+}
+
+/* ==========================================================================
+   5. DESKTOP STYLES FOR ADDITIONAL MODULES (Class, Robot, Control, Settings)
+   ========================================================================== */
+@media (min-width: 1024px) {
+  /* GBro Class (class.html) */
+  #tabs {
+    display: flex;
+    gap: 10px;
+    border-bottom: 1px solid var(--line);
+    padding: 8px 16px;
+  }
+
+  #tabs button {
+    flex: 1;
+    min-height: 42px;
+    font-size: 14px;
+  }
+
+  #boards {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  #boards .board {
+    margin: 0;
+  }
+
+  #p-quiz, #p-poll, #p-attend {
+    display: none;
+  }
+
+  #p-quiz.on, #p-poll.on, #p-attend.on {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  /* Robot Control (robot.html) */
+  .tabs {
+    gap: 12px;
+    padding: 10px 16px;
+  }
+
+  .tabs button {
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  #p-drive.on {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  #p-fun.on #faces {
+    grid-template-columns: repeat(4, 1fr) !important;
+  }
+
+  #p-home.on #relays {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  #p-home.on #relays .dev {
+    margin: 0;
+  }
+
+  #p-robot.on {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  /* Link X Control (control.html) */
+  #devices {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  #devices .dev {
+    margin: 0;
+  }
+
+  /* Link X Server & Setup (app.html) */
+  body:has(#settingsCard) .wrap,
+  body:has(#addr) .wrap {
+    max-width: 1120px;
+    padding: 0 32px;
+  }
+
+  body:has(#settingsCard) #settingsCard,
+  body:has(#addr) #settingsCard {
+    margin-top: 18px;
+  }
+
+  /* Voice Assistant (voice.html) */
+  body:has(#log) header,
+  body:has(#log) .bar,
+  body:has(#log) #log,
+  body:has(#log) footer > * {
+    max-width: 880px;
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+  }
+
+  body:has(#log) .msg {
+    max-width: min(75%, 680px);
+    font-size: 15px;
+  }
+}
